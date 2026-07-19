@@ -43,3 +43,7 @@ next-env.d.ts
 # agent files
 CLAUDE.md
 AGENTS.md
+
+# ide & tool cache
+.claude/
+graphify-out/
