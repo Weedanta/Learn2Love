@@ -43,7 +43,18 @@ next-env.d.ts
 # agent files
 CLAUDE.md
 AGENTS.md
+GEMINI.md
+implementation_plan.md
+walkthrough.md
+*.tmp.md
+*.temp.md
 
 # ide & tool cache
 .claude/
+.superpowers/
+.tmp/
 graphify-out/
+
+# git worktrees
+.worktrees/
+
