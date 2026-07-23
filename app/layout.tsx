@@ -7,9 +7,9 @@ import "@fontsource/dm-serif-display/400.css";
 import { getSiteUrl } from "./lib/site-url";
 import "./globals.css";
 
-const title = "Learn 2 Love — Wellness Community for Women in Indonesia";
+const title = "Learn 2 Love | Wellness Community for Women in Indonesia";
 const description =
-  "Learn 2 Love is a warm wellness community for women in Indonesia—mindful events, journaling, movement, and meaningful connection in Jakarta.";
+  "Learn 2 Love is a warm wellness community for women in Indonesia, offering mindful events, journaling, movement, and meaningful connection in Jakarta.";
 
 const siteMetadata: Metadata = {
   applicationName: "Learn 2 Love",
@@ -44,7 +44,7 @@ const siteMetadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "Learn 2 Love — A softer space for stronger women",
+    title: "Learn 2 Love | A softer space for stronger women",
     description:
       "Come as you are. Move, reflect, connect, and grow at your own pace with a warm wellness community in Jakarta.",
     url: "/",
@@ -56,13 +56,13 @@ const siteMetadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Learn 2 Love — A softer space for stronger women",
+        alt: "Learn 2 Love: A softer space for stronger women",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Learn 2 Love — A softer space for stronger women",
+    title: "Learn 2 Love | A softer space for stronger women",
     description:
       "Mindful events, honest connection, and a warm wellness community for women in Indonesia.",
     images: ["/og.png"],

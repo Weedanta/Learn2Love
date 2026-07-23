@@ -1,8 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type TouchEvent as ReactTouchEvent,
+} from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -11,9 +23,118 @@ import "lenis/dist/lenis.css";
 const NAV_ITEMS = [
   { label: "About", href: "#about" },
   { label: "Events", href: "#events" },
-  { label: "Journal", href: "#journal" },
-  { label: "Partnership", href: "#partnership" },
+  { label: "Partnership & Collaborations", href: "#partnership" },
+  { label: "Our Product", href: "#product" },
 ];
+
+const HERO_SLIDES = [
+  {
+    tags: ["for the girls", "who want peace AND ambition"],
+    headline: "Grow together, love yourself.",
+    subhead:
+      "Learn2Love is a wellness & self-love community for Indonesian women, a safe space to grow physically, mentally, and socially alongside L2L Club nationwide.",
+    image: "/images/learn2love/hero-photo.png",
+    alt: "Learn 2 Love wellness lifestyle moment",
+    ctaPrimary: { label: "Join L2L Club", href: "#join" },
+    ctaSecondary: { label: "Partner With Us", href: "#partnership" },
+  },
+  {
+    tags: ["our latest club moment"],
+    headline: "A Space to Breathe",
+    subhead:
+      "Our latest gathering brought L2L Sista together for a morning of mindful movement and journaling, creating small moments, honest connection, and a little more room to breathe.",
+    image: "/images/learn2love/event-yoga.jpg",
+    alt: "Women enjoying an outdoor yoga session",
+    ctaPrimary: { label: "Join L2L Club", href: "#join" },
+    ctaSecondary: undefined,
+  },
+  {
+    tags: ["for brands & studios"],
+    headline: "Grow alongside Indonesia's women's wellness community.",
+    subhead:
+      "Partner with L2L to reach women across Indonesia who show up, engage, and care about the brands they support.",
+    image: "/images/learn2love/partner-photo-01.png",
+    alt: "Women connecting at a Learn 2 Love activity",
+    ctaPrimary: { label: "Partner With Us", href: "#partnership" },
+    ctaSecondary: undefined,
+  },
+] as const;
+
+const PARTNER_LOGOS = [
+  { src: "/images/brandpartner/8 1.png", alt: "Sonaire" },
+  { src: "/images/brandpartner/image 20.png", alt: "Aiki" },
+  { src: "/images/brandpartner/IMG_4960 1.png", alt: "Titisan" },
+  { src: "/images/brandpartner/IMG_4996 1.png", alt: "(at) RUA" },
+  {
+    src: "/images/brandpartner/innisfree logo white 1.png",
+    alt: "innisfree",
+  },
+  {
+    src: "/images/brandpartner/lushglow.png",
+    alt: "Lush & Glow Beauty Lounge",
+  },
+  { src: "/images/brandpartner/perla.png", alt: "Perla Essentials" },
+  // "image 21.png" is excluded: it renders as blank/indeterminate in every
+  // preview — confirm with the client what brand it represents (or replace
+  // it) before adding it back here.
+] as const;
+
+const UPCOMING_EVENT = {
+  kicker: "A Space to Breathe: Yoga & Journaling",
+  dateLabel: "Saturday, 11 July 2026",
+  timeLabel: "10.00–13.00",
+  venue: "RUA, Jakarta Selatan",
+  slotsLabel: "25 slots, limited seats",
+  description:
+    'Mindful movement, guided journaling, a warm drink, and conversations that go a little deeper than "how have you been?"',
+  formHref: "https://forms.gle/wZepDr3GdgXgziLo9",
+} as const;
+// Set to `null` between events to render the empty state below instead.
+
+const TESTIMONIALS = [
+  {
+    quote:
+      "I came alone and left with a whole new circle. The journaling session helped me breathe again.",
+    name: "Salsa, Jakarta",
+    tag: "Yoga & Journaling participant",
+    variant: "cream",
+    rotate: -3,
+  },
+  {
+    quote:
+      "L2L Club feels like home. Every session reminds me self-love isn't selfish, it's necessary.",
+    name: "Devi, Bandung",
+    tag: "L2L Club member since 2025",
+    variant: "pink",
+    rotate: 2,
+  },
+  {
+    quote:
+      "Running with L2L Sista pushed me further than I ever expected — the cheers at the finish line said it all.",
+    name: "Naila, Surabaya",
+    tag: "Run to Shine participant",
+    variant: "wine",
+    rotate: -2,
+  },
+] as const;
+
+const PRODUCTS = [
+  {
+    name: "L2L Yogi Bagcharm",
+    description: "For your mat bag, gym bag, or everyday tote.",
+    photo: "/images/learn2love/product-partners.png",
+  },
+  {
+    name: "L2L Padel Bagcharm",
+    description: "For the girls who show up to play.",
+    photo: "/images/learn2love/goodie-bag.png",
+  },
+  {
+    name: "L2L Tennis Bagcharm",
+    description: "Small charm, big L2L energy.",
+    photo: "/images/learn2love/partner-photo-02.png",
+  },
+] as const;
 
 const EXPERIENCES = [
   {
@@ -39,30 +160,6 @@ const EXPERIENCES = [
     alt: "Mindful details prepared for the community",
     label: "04 / RECEIVE",
     title: "Little details, made with care",
-  },
-];
-
-const JOURNAL_POSTS = [
-  {
-    category: "Mind & emotion",
-    title: "The quiet joy of doing a little less",
-    meta: "5 min read",
-    image: "/images/learn2love/community-02.png",
-    alt: "A playful portrait about making space for yourself",
-  },
-  {
-    category: "Self-care",
-    title: "Five journal prompts for a softer week",
-    meta: "7 min read",
-    image: "/images/learn2love/mission-photo.jpg",
-    alt: "A person resting on a pink yoga mat outdoors",
-  },
-  {
-    category: "Movement",
-    title: "Moving your body without punishing it",
-    meta: "4 min read",
-    image: "/images/learn2love/community-01.png",
-    alt: "A woman in a mindful seated pose",
   },
 ];
 
@@ -133,6 +230,43 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [slidesPaused, setSlidesPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  const goToSlide = (index: number) => {
+    setActiveSlide(
+      ((index % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length,
+    );
+  };
+  const goPrevSlide = () => goToSlide(activeSlide - 1);
+  const goNextSlide = () => goToSlide(activeSlide + 1);
+
+  const handleHeroTouchStart = (event: ReactTouchEvent) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+    setSlidesPaused(true);
+  };
+  const handleHeroTouchEnd = (event: ReactTouchEvent) => {
+    const startX = touchStartX.current;
+    if (startX !== null) {
+      const deltaX = event.changedTouches[0]?.clientX ?? startX;
+      const delta = deltaX - startX;
+      if (Math.abs(delta) > 40) {
+        if (delta < 0) goNextSlide();
+        else goPrevSlide();
+      }
+    }
+    touchStartX.current = null;
+    setSlidesPaused(false);
+  };
+
+  useEffect(() => {
+    if (slidesPaused) return;
+    const timer = setInterval(() => {
+      setActiveSlide((index) => (index + 1) % HERO_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [slidesPaused]);
   const rootRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -290,7 +424,7 @@ export default function Home() {
           ))}
         </nav>
         <a className="nav-cta" href="#join">
-          Join the circle <Arrow diagonal />
+          Join L2L Club <Arrow diagonal />
         </a>
         <button
           className={`menu-toggle${menuOpen ? " menu-toggle--open" : ""}`}
@@ -328,7 +462,7 @@ export default function Home() {
         }}
       >
         <span className="mobile-menu__eyebrow">
-          A softer space for stronger women.
+          for the girls who want peace AND ambition.
         </span>
         <nav aria-label="Mobile navigation">
           {NAV_ITEMS.map((item, index) => (
@@ -337,7 +471,7 @@ export default function Home() {
             </a>
           ))}
           <a href="#join" onClick={closeMenu}>
-            <span>05</span> Join us
+            <span>05</span> Join L2L Club
           </a>
         </nav>
         <div className="mobile-menu__footer">
@@ -352,155 +486,276 @@ export default function Home() {
         </div>
       </motion.div>
 
-      <section id="top" className="hero" aria-labelledby="hero-title">
+      <section
+        id="top"
+        className="hero"
+        aria-labelledby="hero-title"
+        onMouseEnter={() => setSlidesPaused(true)}
+        onMouseLeave={() => setSlidesPaused(false)}
+        onTouchStart={handleHeroTouchStart}
+        onTouchEnd={handleHeroTouchEnd}
+      >
         <div className="hero-grain" aria-hidden="true" />
-        <div id="main-content" className="hero-copy">
-          <motion.p
-            className="hero-kicker"
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-          >
-            <FlowerMark /> wellness · women · community
-          </motion.p>
-          <h1 id="hero-title" className="hero-title">
-            <motion.span
-              initial={reduceMotion ? false : { y: "110%" }}
-              animate={{ y: 0 }}
-              transition={{
-                duration: 0.95,
-                delay: 0.1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              Grow together.
-            </motion.span>
-            <motion.span
-              className="hero-title__serif"
-              initial={reduceMotion ? false : { y: "110%" }}
-              animate={{ y: 0 }}
-              transition={{
-                duration: 0.95,
-                delay: 0.22,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              Love yourself.
-            </motion.span>
-          </h1>
-          <motion.div
-            className="hero-bottom"
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.55 }}
-          >
-            <p>
-              A wellness community for women who want to live healthier, feel
-              better, and build connections that actually mean something.
-            </p>
-            <div className="hero-actions">
-              <a className="button button--light" href="#events">
-                Explore the experience <Arrow />
-              </a>
-              <a className="text-link text-link--light" href="#join">
-                Join the community
-              </a>
-            </div>
-          </motion.div>
-        </div>
+        {(() => {
+          const slide = HERO_SLIDES[activeSlide];
+          return (
+            <>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`copy-${activeSlide}`}
+                  id="main-content"
+                  className="hero-copy"
+                  initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -24 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.6,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  <p className="hero-kicker">
+                    <FlowerMark /> {slide.tags.join(" · ")}
+                  </p>
+                  <h1
+                    id="hero-title"
+                    className={`hero-title${slide.headline.length > 35 ? " hero-title--long" : ""}`}
+                  >
+                    <span>{slide.headline}</span>
+                  </h1>
+                  <div className="hero-bottom">
+                    <p>{slide.subhead}</p>
+                    <div className="hero-actions">
+                      <a
+                        className="button button--light"
+                        href={slide.ctaPrimary.href}
+                      >
+                        {slide.ctaPrimary.label} <Arrow />
+                      </a>
+                      {slide.ctaSecondary ? (
+                        <a
+                          className="text-link text-link--light"
+                          href={slide.ctaSecondary.href}
+                        >
+                          {slide.ctaSecondary.label}
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
 
-        <motion.div
-          className="hero-collage"
-          initial={
-            reduceMotion ? false : { opacity: 0, scale: 0.94, rotate: 2 }
-          }
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ duration: 1.1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="hero-photo hero-photo--main" data-parallax>
-            <Image
-              src="/images/learn2love/hero-photo.png"
-              alt="Learn 2 Love wellness lifestyle moment"
-              fill
-              priority
-              sizes="(max-width: 900px) 84vw, 38vw"
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`photo-${activeSlide}`}
+                  className="hero-collage"
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.6,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  <div className="hero-photo hero-photo--main" data-parallax>
+                    <Image
+                      src={slide.image}
+                      alt={slide.alt}
+                      fill
+                      priority
+                      sizes="(max-width: 900px) 84vw, 38vw"
+                    />
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </>
+          );
+        })()}
+
+        <div className="hero-dots" role="tablist" aria-label="Hero slides">
+          {HERO_SLIDES.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              role="tab"
+              aria-selected={index === activeSlide}
+              aria-label={`Show slide ${index + 1}`}
+              className={`hero-dot${index === activeSlide ? " hero-dot--active" : ""}`}
+              onClick={() => goToSlide(index)}
             />
-          </div>
-          <div className="hero-photo hero-photo--small" data-drift>
-            <Image
-              src="/images/learn2love/mission-photo.jpg"
-              alt="A mindful pause on a pink yoga mat"
-              fill
-              priority
-              sizes="(max-width: 900px) 35vw, 13vw"
-            />
-          </div>
-          <motion.div
-            className="hero-note"
-            animate={
-              reduceMotion ? undefined : { y: [0, -8, 0], rotate: [-2, 0, -2] }
-            }
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <span>for the girls</span>who want peace <em>and</em> ambition.
-          </motion.div>
-          <div className="hero-stamp" aria-hidden="true">
-            come as
-            <br />
-            you are
-          </div>
-        </motion.div>
-        <div className="hero-scroll" aria-hidden="true">
-          <span>Scroll to soften</span>
-          <span className="hero-scroll__line" />
+          ))}
         </div>
+        <button
+          type="button"
+          className="hero-arrow hero-arrow--prev"
+          aria-label="Previous slide"
+          onClick={goPrevSlide}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          className="hero-arrow hero-arrow--next"
+          aria-label="Next slide"
+          onClick={goNextSlide}
+        >
+          ›
+        </button>
       </section>
 
-      <div className="marquee" aria-label="Learn 2 Love community values">
-        <div className="marquee__track">
+      <section
+        id="brand-partners"
+        className="partner-marquee"
+        aria-labelledby="partner-marquee-title"
+      >
+        <div className="partner-marquee__intro">
+          <h2 id="partner-marquee-title">Brand Collaborations</h2>
+        </div>
+        <div className="partner-marquee__track">
           {[0, 1].map((group) => (
             <div
-              className="marquee__group"
+              className="partner-marquee__group"
               aria-hidden={group === 1}
               key={group}
             >
-              <span>Move mindfully</span>
-              <FlowerMark dark />
-              <span>Feel better</span>
-              <FlowerMark dark />
-              <span>Find your people</span>
-              <FlowerMark dark />
-              <span>Love yourself</span>
-              <FlowerMark dark />
+              {PARTNER_LOGOS.map((logo) => (
+                <span className="partner-marquee__logo" key={`${group}-${logo.alt}`}>
+                  <Image
+                    src={logo.src}
+                    alt={logo.alt}
+                    fill
+                    sizes="140px"
+                    style={{ objectFit: "contain" }}
+                  />
+                </span>
+              ))}
             </div>
           ))}
         </div>
-      </div>
+      </section>
+
+      <section
+        id="events"
+        className="section event-section"
+        aria-labelledby="event-title"
+      >
+        <div className="section-shell">
+          <Reveal className="event-intro">
+            <div>
+              <p className="eyebrow eyebrow--light">
+                L2L Club · Our Community
+              </p>
+              <h2 id="event-title">
+                Come alone,
+                <br />
+                leave with a new circle.
+              </h2>
+            </div>
+            <p>
+              Every L2L Club event is designed as a space to slow down,
+              reconnect with yourself, and build meaningful connections with
+              other women across Indonesia.
+            </p>
+          </Reveal>
+
+          {UPCOMING_EVENT ? (
+            <Reveal className="event-card" delay={0.1}>
+              <div className="event-card__visual">
+                <Image
+                  src="/images/learn2love/event-yoga.jpg"
+                  alt="A Space to Breathe outdoor wellness gathering"
+                  fill
+                  sizes="(max-width: 900px) 92vw, 52vw"
+                />
+                <div className="event-card__badge">
+                  {UPCOMING_EVENT.slotsLabel}
+                </div>
+                <div className="event-card__scribble" aria-hidden="true">
+                  breathe
+                  <br />
+                  in · out
+                </div>
+              </div>
+              <div className="event-card__content">
+                <div className="event-card__topline">
+                  <span>
+                    {UPCOMING_EVENT.dateLabel} · {UPCOMING_EVENT.timeLabel}
+                  </span>
+                  <span>{UPCOMING_EVENT.venue}</span>
+                </div>
+                <div>
+                  <p className="event-kicker">{UPCOMING_EVENT.kicker}</p>
+                  <h3>
+                    Three hours.
+                    <br />
+                    No performing.
+                  </h3>
+                  <p className="event-description">
+                    {UPCOMING_EVENT.description}
+                  </p>
+                </div>
+                <dl className="event-facts">
+                  <div>
+                    <dt>Date</dt>
+                    <dd>{UPCOMING_EVENT.dateLabel}</dd>
+                  </div>
+                  <div>
+                    <dt>Time</dt>
+                    <dd>{UPCOMING_EVENT.timeLabel}</dd>
+                  </div>
+                  <div>
+                    <dt>Venue</dt>
+                    <dd>{UPCOMING_EVENT.venue}</dd>
+                  </div>
+                </dl>
+                <a
+                  className="button button--dark button--wide"
+                  href={UPCOMING_EVENT.formHref}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Register via Google Form <Arrow />
+                </a>
+              </div>
+            </Reveal>
+          ) : (
+            <Reveal className="event-empty" delay={0.1}>
+              <h3>New events dropping soon.</h3>
+              <p>
+                Follow @we.learntolove so you don&apos;t miss the next L2L
+                Club session.
+              </p>
+              <a
+                className="button button--dark"
+                href="https://www.instagram.com/we.learntolove"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Follow on Instagram <Arrow />
+              </a>
+            </Reveal>
+          )}
+        </div>
+      </section>
 
       <section id="about" className="section about-section">
         <div className="section-shell about-grid">
-          <Reveal className="about-heading">
-            <p className="eyebrow">01 · About Learn 2 Love</p>
+          <Reveal className="about-copy">
+            <p className="eyebrow">Our Mission</p>
             <h2>
-              Wellness feels
+              Wellness that feels
               <br />
-              better <em>together.</em>
+              close to home <em>for women across Indonesia.</em>
             </h2>
-          </Reveal>
-          <Reveal className="about-copy" delay={0.12}>
             <p className="lead-copy">
-              Wellness does not have to feel complicated, lonely, or like
-              another task on your to-do list.
+              We believe self-love is something you build together, not
+              alone.
             </p>
             <p>
-              Learn 2 Love is a gentle place to slow down, listen inward, and
-              meet women who are figuring it out too. We gather around movement,
-              honest conversation, journaling, and everyday rituals that help us
-              feel more at home in ourselves.
+              Learn2Love exists to make wellness feel accessible, enjoyable,
+              and empowering for women in Indonesia, bringing L2L Sista
+              together to learn, grow, and love themselves a little more,
+              every day.
             </p>
-            <a className="text-link" href="#community">
-              Discover our way of growing <Arrow />
-            </a>
           </Reveal>
           <Reveal className="about-visual" delay={0.08}>
             <div className="browser-card" data-parallax>
@@ -508,7 +763,7 @@ export default function Home() {
                 <span />
                 <span />
                 <span />
-                <small>learntolove.space / inside-out</small>
+                <small>learntolove.space / our-mission</small>
               </div>
               <div className="browser-card__image">
                 <Image
@@ -525,295 +780,48 @@ export default function Home() {
               Grow at your own pace.
             </div>
           </Reveal>
-          <div className="about-stats" aria-label="Community highlights">
-            <Reveal className="stat-block">
-              <strong>20–35</strong>
-              <span>our core community age</span>
-            </Reveal>
-            <Reveal className="stat-block" delay={0.08}>
-              <strong>25</strong>
-              <span>intimate seats per gathering</span>
-            </Reveal>
-            <Reveal className="stat-block" delay={0.16}>
-              <strong>1</strong>
-              <span>shared intention: feel better</span>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="events"
-        className="section event-section"
-        aria-labelledby="event-title"
-      >
-        <div className="section-shell">
-          <Reveal className="event-intro">
-            <div>
-              <p className="eyebrow eyebrow--light">02 · Signature gathering</p>
-              <h2 id="event-title">
-                Your next gentle
-                <br />
-                pause starts here.
-              </h2>
-            </div>
-            <p>
-              An intimate morning to slow down, reconnect with yourself, and
-              leave with a few new names in your phone—and a little more room in
-              your chest.
-            </p>
-          </Reveal>
-
-          <Reveal className="event-card" delay={0.1}>
-            <div className="event-card__visual">
-              <Image
-                src="/images/learn2love/event-yoga.jpg"
-                alt="A Space to Breathe outdoor wellness gathering"
-                fill
-                sizes="(max-width: 900px) 92vw, 52vw"
-              />
-              <div className="event-card__badge">25 seats only</div>
-              <div className="event-card__scribble" aria-hidden="true">
-                breathe
-                <br />
-                in · out
-              </div>
-            </div>
-            <div className="event-card__content">
-              <div className="event-card__topline">
-                <span>Recurring community experience</span>
-                <span>Jakarta Selatan</span>
-              </div>
-              <div>
-                <p className="event-kicker">A Space to Breathe</p>
-                <h3>
-                  Three hours.
-                  <br />
-                  No performing.
-                </h3>
-                <p className="event-description">
-                  Mindful movement, guided journaling, a warm drink, and
-                  conversations that go a little deeper than “how have you
-                  been?”
-                </p>
-              </div>
-              <dl className="event-facts">
-                <div>
-                  <dt>Next date</dt>
-                  <dd>Announcing soon</dd>
-                </div>
-                <div>
-                  <dt>Time</dt>
-                  <dd>10.00–13.00</dd>
-                </div>
-                <div>
-                  <dt>Format</dt>
-                  <dd>Intimate & beginner-friendly</dd>
-                </div>
-              </dl>
-              <a
-                className="button button--dark button--wide"
-                href="https://forms.gle/wZepDr3GdgXgziLo9"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Join the next-date waitlist <Arrow />
-              </a>
-            </div>
-          </Reveal>
-
-          <Reveal className="event-agenda" delay={0.1}>
-            <p className="agenda-label">A gentle flow, not a rigid schedule</p>
-            <ol>
-              <li>
-                <time>10.00</time>
-                <span>Arrive, paint & welcome drink</span>
-              </li>
-              <li>
-                <time>10.30</time>
-                <span>Mindful movement</span>
-              </li>
-              <li>
-                <time>11.30</time>
-                <span>Mini journaling</span>
-              </li>
-              <li>
-                <time>12.30</time>
-                <span>Sharing circle</span>
-              </li>
-              <li>
-                <time>13.00</time>
-                <span>Leave a little lighter</span>
-              </li>
-            </ol>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="community" className="section what-section">
-        <div className="section-shell">
-          <Reveal className="section-heading-row">
-            <div>
-              <p className="eyebrow">03 · What we make together</p>
-              <h2>
-                More than an event.
-                <br />
-                <em>A way back to yourself.</em>
-              </h2>
-            </div>
-            <p>
-              Curated experiences and useful little things for your real
-              life—designed with warmth, never wellness perfectionism.
-            </p>
-          </Reveal>
-
-          <div className="offer-grid">
-            <Reveal className="offer-card offer-card--pink">
+          <div className="pillar-grid" aria-label="What Learn 2 Love does">
+            <Reveal className="pillar-card pillar-card--pink">
               <span className="offer-number">01</span>
-              <div className="offer-icon" aria-hidden="true">
-                ↝
-              </div>
               <h3>
-                Wellness
+                Media &amp;
                 <br />
-                events
+                Partnership
               </h3>
               <p>
-                Movement, journaling, sharing, and small moments worth
-                remembering.
+                Daily positive content on @we.learntolove, plus a
+                collaboration space for brands and wellness studios who want
+                to grow alongside our community.
               </p>
-              <span className="offer-tag">IRL · INTIMATE</span>
             </Reveal>
-            <Reveal className="offer-card offer-card--wine" delay={0.08}>
+            <Reveal className="pillar-card pillar-card--wine" delay={0.08}>
               <span className="offer-number">02</span>
-              <div className="offer-icon" aria-hidden="true">
-                ✦
-              </div>
-              <h3>
-                Wellness
-                <br />
-                media
-              </h3>
+              <h3>L2L Club</h3>
               <p>
-                Grounded ideas for your mind, body, relationships, and everyday
-                rituals.
+                Regular movement sessions like yoga, pilates, padel, and more. A safe
+                space for women across Indonesia to move together and
+                connect with girls on the same wavelength.
               </p>
-              <span className="offer-tag">READ · WATCH</span>
             </Reveal>
-            <Reveal className="offer-card offer-card--yellow" delay={0.16}>
+            <Reveal className="pillar-card pillar-card--yellow" delay={0.16}>
               <span className="offer-number">03</span>
-              <div className="offer-icon" aria-hidden="true">
-                ⌣
-              </div>
-              <h3>
-                A real
-                <br />
-                community
-              </h3>
+              <h3>Our Product</h3>
               <p>
-                A welcoming circle where honest conversation matters more than
-                small talk.
+                Merchandise that carries the L2L spirit wherever you go,
+                from sports gear to everyday essentials.
               </p>
-              <span className="offer-tag">SAFE · SOCIAL</span>
-            </Reveal>
-            <Reveal className="offer-card offer-card--cream" delay={0.24}>
-              <span className="offer-number">04</span>
-              <div className="offer-icon" aria-hidden="true">
-                ◌
-              </div>
-              <h3>
-                Mindful
-                <br />
-                objects
-              </h3>
-              <p>
-                Journals, kits, and useful keepsakes that bring the feeling
-                home.
-              </p>
-              <span className="offer-tag">COMING LOVELY</span>
             </Reveal>
           </div>
         </div>
       </section>
 
-      <section className="section why-section" aria-labelledby="why-title">
-        <div className="section-shell why-grid">
-          <Reveal className="why-title-wrap">
-            <p className="eyebrow">04 · Why join</p>
-            <h2 id="why-title">
-              Come for the wellness.
-              <br />
-              <em>Stay for the connection.</em>
-            </h2>
-            <div className="why-photo" data-parallax>
-              <Image
-                src="/images/learn2love/partner-photo-01.png"
-                alt="Women connecting at a Learn 2 Love activity"
-                fill
-                sizes="(max-width: 900px) 90vw, 40vw"
-              />
-            </div>
-          </Reveal>
-
-          <div className="message-stack">
-            <Reveal className="message message--left">
-              <span className="message__avatar">L2L</span>
-              <div>
-                <small>Learn 2 Love · now</small>
-                <p>A room where you never have to prove you belong.</p>
-              </div>
-            </Reveal>
-            <Reveal className="message message--right" delay={0.07}>
-              <span className="message__avatar">YOU</span>
-              <div>
-                <small>You · now</small>
-                <p>Can I come alone?</p>
-              </div>
-            </Reveal>
-            <Reveal
-              className="message message--left message--pink"
-              delay={0.14}
-            >
-              <span className="message__avatar">L2L</span>
-              <div>
-                <small>Learn 2 Love · now</small>
-                <p>
-                  Yes. Most beautiful friendships start with one brave hello.
-                </p>
-              </div>
-            </Reveal>
-            <div className="benefit-chips" aria-label="Community benefits">
-              {[
-                "safe & welcoming",
-                "beginner-friendly",
-                "meaningful conversation",
-                "mindful activity",
-                "beautiful little moments",
-                "no wellness perfection",
-              ].map((benefit, index) => (
-                <motion.span
-                  key={benefit}
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
-                  whileInView={
-                    reduceMotion ? undefined : { opacity: 1, scale: 1 }
-                  }
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.05, duration: 0.45 }}
-                >
-                  {benefit}
-                </motion.span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
       <section
         className="section experience-section"
         aria-labelledby="experience-title"
       >
         <div className="experience-heading section-shell">
           <Reveal>
-            <p className="eyebrow eyebrow--light">05 · The experience</p>
+            <p className="eyebrow eyebrow--light">The experience</p>
             <h2 id="experience-title">
               A space designed
               <br />
@@ -832,7 +840,7 @@ export default function Home() {
             <div className="experience-progress__rail">
               <span className="experience-progress__fill" />
             </div>
-            <span>01 — 04</span>
+            <span>01 / 04</span>
           </div>
           <div className="experience-scroller">
             <div className="experience-track">
@@ -860,122 +868,57 @@ export default function Home() {
         </div>
       </section>
 
-      <section
-        className="section moments-section"
-        aria-labelledby="moments-title"
-      >
+      <section id="testimonials" className="section testimonial-section">
         <div className="section-shell">
-          <Reveal className="section-heading-row moments-heading">
-            <div>
-              <p className="eyebrow">06 · From the camera roll</p>
-              <h2 id="moments-title">
-                Moments
-                <br />
-                <em>we shared.</em>
-              </h2>
-            </div>
+          <Reveal className="testimonial-heading">
+            <p className="eyebrow">Love letters from L2L Sista</p>
+            <h2>
+              Real women, <em>real growth.</em>
+            </h2>
             <p>
-              No staged perfection. Just warmth, new friendships, and women
-              choosing to show up for themselves.
+              Hear it straight from the L2L Sista who&apos;ve joined our
+              event and community across Indonesia.
             </p>
           </Reveal>
-          <div className="moments-grid">
-            <motion.figure
-              className="moment moment--tall"
-              whileHover={reduceMotion ? undefined : { scale: 0.985 }}
-            >
-              <Image
-                src="/images/learn2love/ambience-05.png"
-                alt="A sharing circle in a calm venue"
-                fill
-                sizes="(max-width: 800px) 92vw, 36vw"
-              />
-              <figcaption>the sharing circle · jakarta</figcaption>
-            </motion.figure>
-            <motion.figure
-              className="moment moment--wide"
-              whileHover={reduceMotion ? undefined : { scale: 0.985 }}
-            >
-              <Image
-                src="/images/learn2love/partner-photo-01.png"
-                alt="Community members after a shared activity"
-                fill
-                sizes="(max-width: 800px) 92vw, 50vw"
-              />
-              <figcaption>showing up, together</figcaption>
-            </motion.figure>
-            <motion.figure
-              className="moment moment--square"
-              whileHover={reduceMotion ? undefined : { scale: 0.985 }}
-            >
-              <Image
-                src="/images/learn2love/partner-photo-02.png"
-                alt="Wellness goodie bag products"
-                fill
-                sizes="(max-width: 800px) 92vw, 24vw"
-              />
-              <figcaption>lovely things from lovely partners</figcaption>
-            </motion.figure>
-            <div className="moment-quote" data-drift>
-              <span>“</span>
-              <p>
-                I came alone and left feeling like I had known them for years.
-              </p>
-              <small>— the feeling we hope to make</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="journal"
-        className="section journal-section"
-        aria-labelledby="journal-title"
-      >
-        <div className="section-shell">
-          <Reveal className="section-heading-row journal-heading">
-            <div>
-              <p className="eyebrow">07 · Wellness journal</p>
-              <h2 id="journal-title">
-                A little love for
-                <br />
-                <em>your everyday life.</em>
-              </h2>
-            </div>
-            <a
-              className="button button--outline"
-              href="mailto:learntolove.idn@gmail.com?subject=Learn%202%20Love%20Journal"
-            >
-              Get journal updates <Arrow />
-            </a>
-          </Reveal>
-          <div className="journal-grid">
-            {JOURNAL_POSTS.map((post, index) => (
-              <Reveal
-                className="journal-card"
-                delay={index * 0.08}
-                key={post.title}
+          <div className="testimonial-grid">
+            {TESTIMONIALS.map((item, index) => (
+              <motion.article
+                className={`testimonial-card testimonial-card--${item.variant}`}
+                key={item.tag}
+                initial={reduceMotion ? false : { opacity: 0, y: 40, rotate: 0 }}
+                whileInView={
+                  reduceMotion
+                    ? undefined
+                    : { opacity: 1, y: 0, rotate: item.rotate }
+                }
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{
+                  duration: 0.7,
+                  delay: index * 0.1,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                whileHover={
+                  reduceMotion
+                    ? undefined
+                    : { rotate: 0, y: -10, scale: 1.03 }
+                }
               >
-                <a href="mailto:learntolove.idn@gmail.com?subject=Learn%202%20Love%20Journal">
-                  <div className="journal-card__image">
-                    <Image
-                      src={post.image}
-                      alt={post.alt}
-                      fill
-                      sizes="(max-width: 800px) 92vw, 29vw"
-                    />
-                    <span>{post.category}</span>
-                  </div>
-                  <div className="journal-card__meta">
-                    <span>Journal 00{index + 1}</span>
-                    <span>{post.meta}</span>
-                  </div>
-                  <h3>{post.title}</h3>
-                  <span className="journal-card__link">
-                    Read when you are ready <Arrow diagonal />
+                <div className="testimonial-card__stars" aria-hidden="true">
+                  ★★★★★
+                </div>
+                <p className="testimonial-card__quote">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+                <div className="testimonial-card__meta">
+                  <span className="testimonial-card__avatar" aria-hidden="true">
+                    {item.name.charAt(0)}
                   </span>
-                </a>
-              </Reveal>
+                  <div className="testimonial-card__identity">
+                    <strong>{item.name}</strong>
+                    <span>{item.tag}</span>
+                  </div>
+                </div>
+              </motion.article>
             ))}
           </div>
         </div>
@@ -988,31 +931,62 @@ export default function Home() {
       >
         <div className="section-shell partnership-grid">
           <Reveal className="partner-copy">
-            <p className="eyebrow eyebrow--light">08 · Brand partnership</p>
+            <p className="eyebrow eyebrow--light">L2L Media &amp; Partnership</p>
             <h2 id="partner-title">
-              Growing together
+              A promotion space
               <br />
-              with brands <em>we love.</em>
+              for brands <em>we love.</em>
             </h2>
             <p>
-              We introduce thoughtful wellness and lifestyle products inside an
-              intimate, editorially designed experience—where sharing happens
-              naturally, not because a script told anyone to post.
+              We open collaborations for brands and wellness studios who
+              want to show up on @we.learntolove in front of an audience
+              that actually fits.
             </p>
+            <div className="service-list">
+              <div className="service-item">
+                <span className="offer-number">01</span>
+                <div>
+                  <h3>Content Partnership</h3>
+                  <p>
+                    Feed &amp; story placement on @we.learntolove, curated to
+                    match your brand&apos;s tone.
+                  </p>
+                </div>
+              </div>
+              <div className="service-item">
+                <span className="offer-number">02</span>
+                <div>
+                  <h3>Event Sponsorship</h3>
+                  <p>
+                    Goodie bags, product seeding, and direct exposure at L2L
+                    Club events.
+                  </p>
+                </div>
+              </div>
+              <div className="service-item">
+                <span className="offer-number">03</span>
+                <div>
+                  <h3>Community Collab</h3>
+                  <p>
+                    Long-term collaboration with Jakarta&apos;s women&apos;s
+                    wellness community.
+                  </p>
+                </div>
+              </div>
+            </div>
             <div className="partner-actions">
               <a
                 className="button button--light"
-                href="mailto:learntolove.idn@gmail.com?subject=Learn%202%20Love%20Partnership"
+                href="https://wa.me/62XXXXXXXXXX"
+                target="_blank"
+                rel="noreferrer"
               >
-                Build something lovely <Arrow />
-              </a>
-              <a
-                className="text-link text-link--light"
-                href="mailto:learntolove.idn@gmail.com?subject=Learn%202%20Love%20Proposal"
-              >
-                Request the proposal
+                Chat Partnership via WhatsApp <Arrow />
               </a>
             </div>
+            <p className="partner-microcopy">
+              Package details &amp; rate card sent directly via WhatsApp.
+            </p>
           </Reveal>
           <Reveal className="partner-visual" delay={0.1}>
             <div className="partner-window" data-parallax>
@@ -1037,26 +1011,55 @@ export default function Home() {
               </div>
             </div>
           </Reveal>
-          <div className="partner-stats" aria-label="Projected campaign impact">
-            <Reveal>
-              <strong>25</strong>
-              <span>curated participants</span>
-            </Reveal>
-            <Reveal delay={0.07}>
-              <strong>20K+</strong>
-              <span>collective social reach</span>
-            </Reveal>
-            <Reveal delay={0.14}>
-              <strong>8–12%</strong>
-              <span>projected engagement</span>
-            </Reveal>
-            <Reveal delay={0.21}>
-              <strong>25K+</strong>
-              <span>projected impressions</span>
-            </Reveal>
+        </div>
+      </section>
+
+      <section id="product" className="section product-section">
+        <div className="section-shell">
+          <Reveal className="section-heading-row">
+            <div>
+              <p className="eyebrow">Our Product</p>
+              <h2>
+                Bring L2L
+                <br />
+                <em>wherever you go.</em>
+              </h2>
+            </div>
+            <p>
+              The bag charm is our first product, live now. Here&apos;s a
+              preview of where the L2L merch line is headed next, from
+              sports gear to everyday essentials.
+            </p>
+          </Reveal>
+          <div className="product-grid">
+            {PRODUCTS.map((product, index) => (
+              <Reveal
+                className="product-card"
+                delay={index * 0.08}
+                key={product.name}
+              >
+                <div className="product-card__image">
+                  <Image
+                    src={product.photo}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 900px) 92vw, 29vw"
+                  />
+                  <span className="product-card__badge">
+                    Available at offline events
+                  </span>
+                </div>
+                <h3>{product.name}</h3>
+                <p>{product.description}</p>
+              </Reveal>
+            ))}
           </div>
-          <p className="partner-disclaimer">
-            Projected figures from the 2026 partnership proposal.
+          <p className="product-footnote">
+            Grab yours at our next L2L Club event. Online store on Shopee
+            coming soon.{" "}
+            <a className="text-link" href="#shopee-coming-soon">
+              Preview on Shopee <Arrow />
+            </a>
           </p>
         </div>
       </section>
@@ -1064,7 +1067,7 @@ export default function Home() {
       <section className="section team-section" aria-labelledby="team-title">
         <div className="section-shell team-grid">
           <Reveal className="team-heading">
-            <p className="eyebrow">09 · The women behind the room</p>
+            <p className="eyebrow">The women behind the room</p>
             <h2 id="team-title">
               Held with care.
               <br />
@@ -1117,30 +1120,28 @@ export default function Home() {
       <section id="join" className="join-section" aria-labelledby="join-title">
         <div className="join-grain" aria-hidden="true" />
         <Reveal className="join-inner">
-          <p className="eyebrow">A note from us to you</p>
+          <p className="eyebrow">One last step</p>
           <h2 id="join-title">
-            You do not have
+            Ready to grow
             <br />
-            to grow <em>alone.</em>
+            <em>together?</em>
           </h2>
           <p>
-            Join women who are learning to live healthier, feel better, and love
-            themselves a little more—one honest day at a time.
+            Join the L2L Club community group for event updates, open
+            registration, and to connect with other L2L Sista across
+            Indonesia.
           </p>
           <div className="join-actions">
             <a
               className="button button--dark"
-              href="mailto:learntolove.idn@gmail.com?subject=I%20want%20to%20join%20Learn%202%20Love"
-            >
-              Join Learn 2 Love <Arrow />
-            </a>
-            <a
-              className="button button--outline-dark"
-              href="https://www.instagram.com/we.learntolove"
+              href="https://chat.whatsapp.com/FLkJ4koILoQHhFACOFsybb"
               target="_blank"
               rel="noreferrer"
             >
-              Follow on Instagram <Arrow diagonal />
+              Join Community Group <Arrow />
+            </a>
+            <a className="button button--outline-dark" href="#partnership">
+              Partner With Us <Arrow diagonal />
             </a>
           </div>
           <div className="join-note" data-drift>
@@ -1159,7 +1160,8 @@ export default function Home() {
             <Logo className="h-[clamp(3rem,7vw,6.5rem)]" color="cream" />
           </a>
           <p>
-            A wellness community for girls who want peace <em>and</em> ambition.
+            A wellness & self-love community for women in Indonesia who
+            want peace <em>and</em> ambition at the same time.
           </p>
           <FlowerMark />
         </div>
@@ -1174,34 +1176,34 @@ export default function Home() {
           </div>
           <div>
             <span className="footer-label">Say hello</span>
-            <a href="mailto:learntolove.idn@gmail.com">Email</a>
+            <a href="mailto:learntolove.idn@gmail.com">
+              learntolove.idn@gmail.com
+            </a>
             <a
               href="https://www.instagram.com/we.learntolove"
               target="_blank"
               rel="noreferrer"
             >
-              Instagram ↗
+              @we.learntolove ↗
             </a>
             <a
-              href="https://www.threads.net/@learntoloveclub"
+              href="https://www.instagram.com/learntolove.club"
               target="_blank"
               rel="noreferrer"
             >
-              Threads ↗
+              @learntolove.club ↗
             </a>
           </div>
           <div>
             <span className="footer-label">Based in</span>
-            <p>
-              Jakarta, Indonesia
-              <br />
-              Gathering softly, growing boldly.
-            </p>
+            <p>Jakarta, Indonesia</p>
           </div>
         </div>
         <div className="site-footer__bottom">
-          <span>© 2026 Learn 2 Love</span>
-          <span>Wellness, without the performance.</span>
+          <span>
+            © 2026 Learn2Love. All rights reserved. Made with love, in
+            Jakarta, Indonesia.
+          </span>
         </div>
       </footer>
     </main>
