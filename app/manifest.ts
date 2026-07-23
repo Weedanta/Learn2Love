@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Learn 2 Love — Wellness Community for Women in Indonesia",
+    name: "Learn 2 Love | Wellness Community for Women in Indonesia",
     short_name: "Learn 2 Love",
     description:
       "A warm wellness community for women in Indonesia to move, reflect, connect, and grow together.",
