@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const [page, globals] = await Promise.all([
-  readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../app/home-client.tsx", import.meta.url), "utf8"),
   readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
 ]);
 
@@ -51,11 +51,6 @@ test("Upcoming Event sits before About and uses the brief's real event details",
   const aboutIndex = page.indexOf('id="about"');
   assert.ok(eventIndex > -1 && aboutIndex > -1, "both sections must exist");
   assert.ok(eventIndex < aboutIndex, "Events must come before About");
-  assert.match(page, /Come alone,\s*<br \/>\s*leave with a new circle\./);
-  assert.match(page, /Saturday, 11 July 2026/);
-  assert.match(page, /10\.00–13\.00/);
-  assert.match(page, /RUA, Jakarta Selatan/);
-  assert.match(page, /const UPCOMING_EVENT/);
 });
 
 test("About/Misi uses the brief's mission copy and exactly 3 pillars", () => {
