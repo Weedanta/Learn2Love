@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { deleteProduct, logout } from "@/app/admin/actions";
+import { deleteProduct } from "@/app/admin/actions";
 import DeleteProductButton from "@/app/admin/products/delete-button";
 import type { ProductRow } from "@/lib/products";
 
 export default async function AdminProductsPage() {
-  const user = await requireUser();
+  await requireUser();
 
   const supabase = await createClient();
   const { data: products, error } = await supabase
@@ -20,37 +20,20 @@ export default async function AdminProductsPage() {
     <main className="mx-auto max-w-5xl px-6 py-12">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted-text)]">
-            L2L Club · Admin
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold text-[var(--dark-text)]">
+          <h1 className="text-2xl font-bold text-[var(--dark-text)]">
             Kelola Produk
           </h1>
           <p className="mt-1 text-sm text-[var(--muted-text)]">
-            Masuk sebagai {user.email}
+            Daftar produk L2L Club
           </p>
-          <Link
-            href="/admin"
-            className="mt-1 inline-block text-sm font-medium text-[var(--burgundy)] hover:underline"
-          >
-            ← Kelola Event
-          </Link>
         </div>
-        <div className="flex items-center gap-3">
+        <div>
           <Link
             href="/admin/products/new"
             className="rounded-lg bg-[var(--burgundy)] px-4 py-2 text-sm font-semibold text-[var(--off-white)] hover:opacity-90"
           >
             + Tambah produk
           </Link>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="rounded-lg border border-[var(--line)] px-4 py-2 text-sm font-medium text-[var(--dark-text)] hover:bg-[var(--line)]/20"
-            >
-              Keluar
-            </button>
-          </form>
         </div>
       </div>
 

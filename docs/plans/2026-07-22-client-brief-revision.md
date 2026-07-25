@@ -1,8 +1,8 @@
 # Client Brief Revision Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development (recommended) or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Restructure `app/page.tsx` and `app/globals.css` so the Learn 2 Love landing page matches the client's brief sitemap (Navbar, Hero Slider, Partner Logo Marquee, Upcoming Event, About/Misi, Testimonials, Collaboration, Product, CTA+Footer) while keeping the existing Experience pinned-scroll and Team/Founders sections, per `docs/superpowers/specs/2026-07-22-client-brief-revision-design.md`.
+**Goal:** Restructure `app/page.tsx` and `app/globals.css` so the Learn 2 Love landing page matches the client's brief sitemap (Navbar, Hero Slider, Partner Logo Marquee, Upcoming Event, About/Misi, Testimonials, Collaboration, Product, CTA+Footer) while keeping the existing Experience pinned-scroll and Team/Founders sections, per `docs/specs/2026-07-22-client-brief-revision-design.md`.
 
 **Architecture:** All work happens in the two existing files, `app/page.tsx` (JSX/state) and `app/globals.css` (plain CSS, no Tailwind/`@apply`) — following the codebase's current pattern. No new npm dependencies. Verification uses Node's built-in test runner (`node --test`) against static source-text assertions (regex/string checks on the file contents), the same approach already established in `tests/tailwind-migration.test.mjs`'s design (no DOM/testing-library is installed, so component rendering cannot be unit-tested; static contracts are the project's existing precedent for this).
 
@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- Do not add npm dependencies. Do not migrate any styling to Tailwind — plain CSS classes in `app/globals.css` remain the pattern for this work (the separate Tailwind migration in `docs/superpowers/plans/2026-07-20-tailwind-logo-migration.md` is untouched and out of scope).
+- Do not add npm dependencies. Do not migrate any styling to Tailwind — plain CSS classes in `app/globals.css` remain the pattern for this work (the separate Tailwind migration in `docs/plans/2026-07-20-tailwind-logo-migration.md` is untouched and out of scope).
 - Preserve existing Motion, GSAP/ScrollTrigger, and Lenis behavior (parallax, drift, pinned horizontal scroll, scroll progress bar, reduced-motion handling) exactly as implemented today, except where a task explicitly changes it (the Hero Slider is new; the pinned Experience section's GSAP hookup must remain byte-for-byte functionally identical).
 - Preserve brand colors exactly as defined in `:root` (`--burgundy: #a91f58`, `--deep-wine: #74163e`, `--soft-pink: #eaa4bd`, `--cream: #f6e4b3`, `--pale-yellow: #f3f7a3`, `--off-white: #fff9ee`, `--dark-text: #321822`, `--muted-text: #755f68`) and typography (`--font-sans: "Instrument Sans"`, `--font-serif: "DM Serif Display"`).
 - Reuse existing images in `public/images/learn2love/` as placeholders for assets the client hasn't supplied yet — do not source new photography.
@@ -2235,7 +2235,7 @@ git status --short
 git diff --stat
 ```
 
-Expected: only `app/page.tsx`, `app/globals.css`, `docs/superpowers/specs/2026-07-22-client-brief-revision-design.md`, `docs/superpowers/plans/2026-07-22-client-brief-revision.md`, and `tests/content-revision.test.mjs` appear as changed/new — no unrelated files.
+Expected: only `app/page.tsx`, `app/globals.css`, `docs/specs/2026-07-22-client-brief-revision-design.md`, `docs/plans/2026-07-22-client-brief-revision.md`, and `tests/content-revision.test.mjs` appear as changed/new — no unrelated files.
 
 - [ ] **Step 7: Commit any final cleanup**
 

@@ -98,10 +98,10 @@ test("Collaboration section has the brief's 3 services and WhatsApp CTA, no fabr
   assert.match(page, /Event Sponsorship/);
   assert.match(page, /Community Collab/);
   assert.match(page, /Chat Partnership via WhatsApp/);
-  assert.match(page, /wa\.me\/62XXXXXXXXXX/);
+  assert.match(page, /wa\.me\/6285121963433/);
   assert.match(
     page,
-    /Package details &amp; rate card sent directly via WhatsApp\./,
+    /Package details &amp; rate card sent directly via WhatsApp/,
   );
   assert.doesNotMatch(page, /partner-stats/);
   assert.doesNotMatch(page, /curated participants/);
