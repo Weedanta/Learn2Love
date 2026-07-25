@@ -108,18 +108,17 @@ test("Collaboration section has the brief's 3 services and WhatsApp CTA, no fabr
   assert.doesNotMatch(page, /Projected figures/);
 });
 
-test("Our Product section exists with the brief's 3 bag charms", () => {
+test("Our Product section renders products dynamically from Supabase", () => {
   const partnershipIndex = page.indexOf('id="partnership"');
   const productIndex = page.indexOf('id="product"');
   assert.ok(partnershipIndex > -1 && productIndex > -1);
   assert.ok(partnershipIndex < productIndex);
   assert.match(page, /Bring L2L/);
   assert.match(page, /wherever you go\./);
-  assert.match(page, /L2L Yogi Bagcharm/);
-  assert.match(page, /L2L Padel Bagcharm/);
-  assert.match(page, /L2L Tennis Bagcharm/);
-  assert.match(page, /Available at offline events/);
+  assert.match(page, /products\.map\(/);
+  assert.match(page, /product\.badgeLabel/);
   assert.match(page, /shopee-coming-soon/);
+  assert.doesNotMatch(page, /const PRODUCTS = \[/);
 });
 
 test("Moments and Journal are removed; Team sits after Product, before Join", () => {
