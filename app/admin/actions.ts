@@ -163,3 +163,86 @@ export async function deleteEvent(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/");
 }
+
+// ---------------------------------------------------------------------------
+// Product CRUD
+// ---------------------------------------------------------------------------
+
+function readProductForm(formData: FormData) {
+  return {
+    name: String(formData.get("name") || "").trim(),
+    description: String(formData.get("description") || "").trim(),
+    image_url: String(formData.get("image_url") || "").trim(),
+    badge_label: String(formData.get("badge_label") || "").trim(),
+  };
+}
+
+function validateProductForm(fields: ReturnType<typeof readProductForm>) {
+  if (!fields.name) return "Judul produk wajib diisi.";
+  return null;
+}
+
+export async function createProduct(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireUser();
+  const fields = readProductForm(formData);
+  const validationError = validateProductForm(fields);
+  if (validationError) return { error: validationError };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("products").insert({
+    name: fields.name,
+    description: fields.description || null,
+    image_url: fields.image_url || null,
+    badge_label: fields.badge_label || null,
+    created_by: user.id,
+  });
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+  redirect("/admin/products");
+}
+
+export async function updateProduct(
+  id: string,
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await requireUser();
+  const fields = readProductForm(formData);
+  const validationError = validateProductForm(fields);
+  if (validationError) return { error: validationError };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("products")
+    .update({
+      name: fields.name,
+      description: fields.description || null,
+      image_url: fields.image_url || null,
+      badge_label: fields.badge_label || null,
+    })
+    .eq("id", id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+  redirect("/admin/products");
+}
+
+export async function deleteProduct(formData: FormData) {
+  await requireUser();
+  const id = String(formData.get("id") || "");
+  if (!id) return;
+
+  const supabase = await createClient();
+  await supabase.from("products").delete().eq("id", id);
+
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+}
