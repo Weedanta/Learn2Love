@@ -923,7 +923,7 @@ export default function HomeClient({ events }: { events: EventRecord[] }) {
             <div className="partner-actions">
               <a
                 className="button button--light"
-                href="https://wa.me/62XXXXXXXXXX"
+                href="https://wa.me/6285121963433?text=Halo%20Min%20Love,%20saya%20ingin%20bertanya%20mengenai%20partnership%20Learn2Love"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -931,7 +931,7 @@ export default function HomeClient({ events }: { events: EventRecord[] }) {
               </a>
             </div>
             <p className="partner-microcopy">
-              Package details &amp; rate card sent directly via WhatsApp.
+              Package details &amp; rate card sent directly via WhatsApp (Min Love).
             </p>
           </Reveal>
           <Reveal className="partner-visual" delay={0.1}>
@@ -1124,6 +1124,13 @@ export default function HomeClient({ events }: { events: EventRecord[] }) {
             <span className="footer-label">Say hello</span>
             <a href="mailto:learntolove.idn@gmail.com">
               learntolove.idn@gmail.com
+            </a>
+            <a
+              href="https://wa.me/6285121963433?text=Halo%20Min%20Love,%20saya%20ingin%20bertanya%20mengenai%20Learn2Love"
+              target="_blank"
+              rel="noreferrer"
+            >
+              WhatsApp: 0851-2196-3433 (Min Love) ↗
             </a>
             <a
               href="https://www.instagram.com/we.learntolove"
