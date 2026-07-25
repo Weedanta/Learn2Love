@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/tests/
+*.test.*
+*.spec.*
 
 # next.js
 /.next/
