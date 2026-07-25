@@ -21,6 +21,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import Link from "next/link";
 import type { EventRecord } from "@/lib/events";
+import type { ProductRecord } from "@/lib/products";
 import EventCarousel from "@/app/components/events/event-carousel";
 import EventModal from "@/app/components/events/event-modal";
 
@@ -107,24 +108,6 @@ const TESTIMONIALS = [
     tag: "Run to Shine participant",
     variant: "wine",
     rotate: -2,
-  },
-] as const;
-
-const PRODUCTS = [
-  {
-    name: "L2L Yogi Bagcharm",
-    description: "For your mat bag, gym bag, or everyday tote.",
-    photo: "/images/learn2love/product-partners.png",
-  },
-  {
-    name: "L2L Padel Bagcharm",
-    description: "For the girls who show up to play.",
-    photo: "/images/learn2love/goodie-bag.png",
-  },
-  {
-    name: "L2L Tennis Bagcharm",
-    description: "Small charm, big L2L energy.",
-    photo: "/images/learn2love/partner-photo-02.png",
   },
 ] as const;
 
@@ -219,7 +202,13 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 
-export default function HomeClient({ events }: { events: EventRecord[] }) {
+export default function HomeClient({
+  events,
+  products,
+}: {
+  events: EventRecord[];
+  products: ProductRecord[];
+}) {
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -977,29 +966,49 @@ export default function HomeClient({ events }: { events: EventRecord[] }) {
               sports gear to everyday essentials.
             </p>
           </Reveal>
-          <div className="product-grid">
-            {PRODUCTS.map((product, index) => (
-              <Reveal
-                className="product-card"
-                delay={index * 0.08}
-                key={product.name}
+          {products.length > 0 ? (
+            <div className="product-grid">
+              {products.map((product, index) => (
+                <Reveal
+                  className="product-card"
+                  delay={index * 0.08}
+                  key={product.id}
+                >
+                  <div className="product-card__image">
+                    <Image
+                      src={product.imageUrl}
+                      alt={product.name}
+                      fill
+                      sizes="(max-width: 900px) 92vw, 29vw"
+                    />
+                    {product.badgeLabel && (
+                      <span className="product-card__badge">
+                        {product.badgeLabel}
+                      </span>
+                    )}
+                  </div>
+                  <h3>{product.name}</h3>
+                  <p>{product.description}</p>
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <Reveal className="event-empty" delay={0.1}>
+              <h3>New merch dropping soon.</h3>
+              <p>
+                Follow @we.learntolove so you don&apos;t miss when the next
+                L2L drop lands.
+              </p>
+              <a
+                className="button button--dark"
+                href="https://www.instagram.com/we.learntolove"
+                target="_blank"
+                rel="noreferrer"
               >
-                <div className="product-card__image">
-                  <Image
-                    src={product.photo}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 900px) 92vw, 29vw"
-                  />
-                  <span className="product-card__badge">
-                    Available at offline events
-                  </span>
-                </div>
-                <h3>{product.name}</h3>
-                <p>{product.description}</p>
-              </Reveal>
-            ))}
-          </div>
+                Follow on Instagram <Arrow />
+              </a>
+            </Reveal>
+          )}
           <p className="product-footnote">
             Grab yours at our next L2L Club event. Online store on Shopee
             coming soon.{" "}
