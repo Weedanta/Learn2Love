@@ -40,7 +40,8 @@ export async function getAllProducts(): Promise<ProductRecord[]> {
   const { data, error } = await supabase
     .from("products")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
 
   if (error) {
     console.error("Failed to load products:", error.message);

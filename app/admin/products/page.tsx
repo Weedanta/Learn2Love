@@ -13,6 +13,7 @@ export default async function AdminProductsPage() {
     .from("products")
     .select("*")
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .returns<ProductRow[]>();
 
   return (
