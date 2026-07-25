@@ -34,6 +34,12 @@ export default async function AdminEventsPage() {
           <p className="mt-1 text-sm text-[var(--muted-text)]">
             Masuk sebagai {user.email}
           </p>
+          <Link
+            href="/admin/products"
+            className="mt-1 inline-block text-sm font-medium text-[var(--burgundy)] hover:underline"
+          >
+            → Kelola Produk
+          </Link>
         </div>
         <div className="flex items-center gap-3">
           <Link
