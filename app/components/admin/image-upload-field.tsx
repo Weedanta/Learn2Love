@@ -4,18 +4,20 @@ import { useId, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/image-compression";
 
-const BUCKET = "event-images";
-
 function formatKb(bytes: number) {
   return `${Math.round(bytes / 1024)} KB`;
 }
 
 export default function ImageUploadField({
   name,
+  bucket,
+  pathPrefix,
   defaultValue,
-  label = "Foto event",
+  label = "Foto",
 }: {
   name: string;
+  bucket: string;
+  pathPrefix: string;
   defaultValue?: string | null;
   label?: string;
 }) {
@@ -52,9 +54,9 @@ export default function ImageUploadField({
 
       setStatus({ state: "uploading" });
       const supabase = createClient();
-      const path = `events/${crypto.randomUUID()}.jpg`;
+      const path = `${pathPrefix}${crypto.randomUUID()}.jpg`;
       const { error: uploadError } = await supabase.storage
-        .from(BUCKET)
+        .from(bucket)
         .upload(path, blob, {
           contentType: "image/jpeg",
           upsert: false,
@@ -65,7 +67,7 @@ export default function ImageUploadField({
         return;
       }
 
-      const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+      const { data } = supabase.storage.from(bucket).getPublicUrl(path);
       setImageUrl(data.publicUrl);
       setPreviewUrl(data.publicUrl);
       setStatus({
@@ -100,7 +102,7 @@ export default function ImageUploadField({
         // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary blob/remote URL
         <img
           src={previewUrl}
-          alt="Preview foto event"
+          alt={`Preview ${label.toLowerCase()}`}
           className="h-40 w-full max-w-sm rounded-lg object-cover"
         />
       )}
