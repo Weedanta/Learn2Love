@@ -17,7 +17,7 @@ Revise the Learn 2 Love landing page (`app/page.tsx`) so its structure and copyw
 
 - `app/page.tsx` is a single Client Component rendering: Header/Nav, Hero (static, non-sliding), values marquee, About, Event, Offer-grid ("What we make together" — 4 cards), Why (chat-bubble section), Experience (pinned horizontal-scroll, 4 cards), Moments (photo grid + 1 quote), Journal (3 blog teaser cards), Partnership (with fabricated stats block), Team (2 founder bios), Join, Footer.
 - None of this matches the brief's required sitemap, copy, or section count.
-- `app/globals.css` holds all component styling as plain CSS selectors (BEM-ish naming); a separate, not-yet-executed migration plan (`docs/superpowers/plans/2026-07-20-tailwind-logo-migration.md`) would move this to Tailwind — that migration is out of scope here and this work should not block or entangle with it. New sections follow the current plain-CSS pattern for consistency with the rest of the file.
+- `app/globals.css` holds all component styling as plain CSS selectors (BEM-ish naming); a separate, not-yet-executed migration plan (`docs/plans/2026-07-20-tailwind-logo-migration.md`) would move this to Tailwind — that migration is out of scope here and this work should not block or entangle with it. New sections follow the current plain-CSS pattern for consistency with the rest of the file.
 
 ## Decisions (confirmed with client's representative)
 
@@ -102,7 +102,7 @@ Revise the Learn 2 Love landing page (`app/page.tsx`) so its structure and copyw
 
 ## Out of Scope
 
-- The Tailwind CSS migration described in `docs/superpowers/plans/2026-07-20-tailwind-logo-migration.md`.
+- The Tailwind CSS migration described in `docs/plans/2026-07-20-tailwind-logo-migration.md`.
 - Sourcing or commissioning any new photography, video, or real testimonial/partnership data.
 - Building a full event calendar (brief explicitly wants a single featured-event slot).
 - Building a full partnership pricing/proposal page (brief explicitly wants WhatsApp hand-off instead).

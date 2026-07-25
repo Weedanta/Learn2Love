@@ -1,6 +1,6 @@
 # Admin-managed "Our Product" section Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development (recommended) or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the homepage's hardcoded 3-product grid with an admin-managed `products` table in Supabase, giving the admin a `/admin/products` CRUD UI (photo, title, description, tag) that mirrors the existing Event admin feature.
 

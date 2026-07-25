@@ -1,6 +1,6 @@
 # Tailwind and Brand Logo Migration Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development (recommended) or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace all component-level vanilla CSS on the Learn 2 Love landing page with Tailwind CSS v4 utilities and render the original wordmark in palette-correct navbar and footer states.
 
