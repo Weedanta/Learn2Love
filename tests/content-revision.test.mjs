@@ -36,6 +36,21 @@ test("hero is a 3-slide carousel with the brief's exact copy", () => {
   assert.match(page, /hero-dot/);
 });
 
+test("hero uses centered full-background photography with responsive focal points", () => {
+  assert.match(page, /hero-community\.jpg/);
+  assert.match(page, /hero-yoga\.jpg/);
+  assert.match(page, /hero-partnership\.jpg/);
+  assert.match(page, /positionDesktop:/);
+  assert.match(page, /positionMobile:/);
+  assert.match(page, /className="hero-background"/);
+  assert.match(page, /className="hero-overlay"/);
+  assert.doesNotMatch(page, /hero-collage/);
+  assert.doesNotMatch(page, /hero-photo--main/);
+  assert.match(globals, /\.hero-background/);
+  assert.match(globals, /\.hero-overlay/);
+  assert.match(globals, /text-align:\s*center/);
+});
+
 test("partner logo marquee replaces the values marquee", () => {
   assert.match(page, /const PARTNER_LOGOS/);
   assert.match(page, /Brand Collaborations/);
