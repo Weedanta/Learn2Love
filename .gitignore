@@ -51,6 +51,7 @@ implementation_plan.md
 walkthrough.md
 *.tmp.md
 *.temp.md
+docs/superpowers/
 
 # ide & tool cache
 .claude/
@@ -60,4 +61,5 @@ graphify-out/
 
 # git worktrees
 .worktrees/
+
 

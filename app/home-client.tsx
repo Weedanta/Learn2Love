@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
   type TouchEvent as ReactTouchEvent,
 } from "react";
@@ -38,8 +39,10 @@ const HERO_SLIDES = [
     headline: "Grow together, love yourself.",
     subhead:
       "Learn2Love is a wellness & self-love community for Indonesian women, a safe space to grow physically, mentally, and socially alongside L2L Club nationwide.",
-    image: "/images/learn2love/hero-photo.png",
-    alt: "Learn 2 Love wellness lifestyle moment",
+    image: "/images/learn2love/hero-community.jpg",
+    alt: "A diverse group of young women sharing a joyful moment outdoors",
+    positionDesktop: "center 48%",
+    positionMobile: "58% center",
     ctaPrimary: { label: "Join L2L Club", href: "#join" },
     ctaSecondary: { label: "Partner With Us", href: "#partnership" },
   },
@@ -48,8 +51,10 @@ const HERO_SLIDES = [
     headline: "A Space to Breathe",
     subhead:
       "Our latest gathering brought L2L Sista together for a morning of mindful movement and journaling, creating small moments, honest connection, and a little more room to breathe.",
-    image: "/images/learn2love/event-yoga.jpg",
-    alt: "Women enjoying an outdoor yoga session",
+    image: "/images/learn2love/hero-yoga.jpg",
+    alt: "Women moving together during an outdoor yoga session",
+    positionDesktop: "center 54%",
+    positionMobile: "52% center",
     ctaPrimary: { label: "Join L2L Club", href: "#join" },
     ctaSecondary: undefined,
   },
@@ -58,8 +63,10 @@ const HERO_SLIDES = [
     headline: "Grow alongside Indonesia's women's wellness community.",
     subhead:
       "Partner with L2L to reach women across Indonesia who show up, engage, and care about the brands they support.",
-    image: "/images/learn2love/partner-photo-01.png",
-    alt: "Women connecting at a Learn 2 Love activity",
+    image: "/images/learn2love/hero-partnership.jpg",
+    alt: "Women collaborating around a table in a creative studio",
+    positionDesktop: "center 52%",
+    positionMobile: "57% center",
     ctaPrimary: { label: "Partner With Us", href: "#partnership" },
     ctaSecondary: undefined,
   },
@@ -477,12 +484,43 @@ export default function HomeClient({
         onTouchStart={handleHeroTouchStart}
         onTouchEnd={handleHeroTouchEnd}
       >
+        <div className="hero-overlay" aria-hidden="true" />
         <div className="hero-grain" aria-hidden="true" />
         {(() => {
           const slide = HERO_SLIDES[activeSlide];
           return (
             <>
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={`background-${activeSlide}`}
+                  className="hero-background"
+                  style={
+                    {
+                      position: "absolute",
+                      inset: "-1.5%",
+                      "--hero-position-desktop": slide.positionDesktop,
+                      "--hero-position-mobile": slide.positionMobile,
+                    } as CSSProperties
+                  }
+                  initial={reduceMotion ? false : { opacity: 0, scale: 1.035 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.9,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  <Image
+                    src={slide.image}
+                    alt={slide.alt}
+                    fill
+                    priority={activeSlide === 0}
+                    sizes="100vw"
+                    className="hero-background__image"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <AnimatePresence initial={false} mode="wait">
                 <motion.div
                   key={`copy-${activeSlide}`}
                   id="main-content"
@@ -522,30 +560,6 @@ export default function HomeClient({
                         </a>
                       ) : null}
                     </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`photo-${activeSlide}`}
-                  className="hero-collage"
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
-                  transition={{
-                    duration: reduceMotion ? 0 : 0.6,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                >
-                  <div className="hero-photo hero-photo--main" data-parallax>
-                    <Image
-                      src={slide.image}
-                      alt={slide.alt}
-                      fill
-                      priority
-                      sizes="(max-width: 900px) 84vw, 38vw"
-                    />
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -702,8 +716,8 @@ export default function HomeClient({
               </div>
               <div className="browser-card__image">
                 <Image
-                  src="/images/learn2love/community-03.png"
-                  alt="A wellness moodboard and community portrait"
+                  src="/images/learn2love/partner-photo-01.png"
+                  alt="A group of women running together, laughing"
                   fill
                   sizes="(max-width: 900px) 88vw, 42vw"
                 />
