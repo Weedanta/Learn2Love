@@ -25,6 +25,7 @@ import type { EventRecord } from "@/lib/events";
 import type { ProductRecord } from "@/lib/products";
 import EventCarousel from "@/app/components/events/event-carousel";
 import EventModal from "@/app/components/events/event-modal";
+import Logo from "@/app/components/logo";
 
 const NAV_ITEMS = [
   { label: "About", href: "#about" },
@@ -179,22 +180,6 @@ function FlowerMark({ dark = false }: { dark?: boolean }) {
       <span />
       <span />
     </span>
-  );
-}
-
-const LOGO_MASK_CLASSES =
-  "inline-block shrink-0 bg-current transition-colors duration-350 ease-out " +
-  "[mask-image:url('/images/learn2love/logo.svg')] [-webkit-mask-image:url('/images/learn2love/logo.svg')] " +
-  "[mask-repeat:no-repeat] [-webkit-mask-repeat:no-repeat] " +
-  "[mask-size:contain] [-webkit-mask-size:contain] " +
-  "[mask-position:center] [-webkit-mask-position:center] [mask-mode:alpha]";
-
-function Logo({ className = "", color }: { className?: string; color: "cream" | "dark" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`${LOGO_MASK_CLASSES} aspect-[4.947] ${color === "dark" ? "text-[var(--dark-text)]" : "text-[var(--cream)]"} ${className}`}
-    />
   );
 }
 
