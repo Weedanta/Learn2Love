@@ -2067,3 +2067,46 @@ a:hover .arrow--diagonal {
     transform: scaleX(1);
   }
 }
+.links-page {
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background: var(--off-white);
+}
+.links-card {
+  display: flex;
+  width: min(100%, 420px);
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 28px 32px;
+  border-radius: 28px;
+  background: var(--cream);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.links-logo {
+  width: clamp(140px, 40vw, 180px);
+  margin-bottom: 4px;
+}
+.links-tagline {
+  max-width: 32ch;
+  margin: 0 0 12px;
+  color: var(--muted-text);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.links-list {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+}
+.links-footer {
+  margin: 24px 0 0;
+  color: var(--muted-text);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
