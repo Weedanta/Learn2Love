@@ -16,7 +16,7 @@ export function TestimonialAvatar({
   id,
   className = "",
 }: {
-  id: "salsa" | "devi" | "naila" | string;
+  id: "salsa" | "devi" | "naila";
   className?: string;
 }) {
   switch (id) {
