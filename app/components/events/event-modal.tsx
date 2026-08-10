@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { EventRecord } from "@/lib/events";
 import { CloseIcon } from "./icons";
+
+const emptySubscribe = () => () => {};
 
 function Arrow() {
   return (
@@ -25,8 +27,11 @@ export default function EventModal({
   // the homepage's Lenis smooth-scroll / GSAP ScrollTrigger pinning, which
   // apply transforms to ancestors and would otherwise break `position:
   // fixed` (making the modal render clipped/un-scrollable).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (!event) return;

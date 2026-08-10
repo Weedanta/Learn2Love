@@ -26,6 +26,7 @@ import type { ProductRecord } from "@/lib/products";
 import EventCarousel from "@/app/components/events/event-carousel";
 import EventModal from "@/app/components/events/event-modal";
 import Logo from "@/app/components/logo";
+import { TestimonialAvatar } from "@/app/components/testimonial-avatars";
 
 const NAV_ITEMS = [
   { label: "About", href: "#about" },
@@ -99,6 +100,7 @@ const TESTIMONIALS = [
     name: "Salsa, Jakarta",
     tag: "Yoga & Journaling participant",
     variant: "cream",
+    avatar: "salsa",
     rotate: -3,
   },
   {
@@ -107,6 +109,7 @@ const TESTIMONIALS = [
     name: "Devi, Bandung",
     tag: "L2L Club member since 2025",
     variant: "pink",
+    avatar: "devi",
     rotate: 2,
   },
   {
@@ -115,6 +118,7 @@ const TESTIMONIALS = [
     name: "Naila, Surabaya",
     tag: "Run to Shine participant",
     variant: "wine",
+    avatar: "naila",
     rotate: -2,
   },
 ] as const;
@@ -845,7 +849,7 @@ export default function HomeClient({
                 </p>
                 <div className="testimonial-card__meta">
                   <span className="testimonial-card__avatar" aria-hidden="true">
-                    {item.name.charAt(0)}
+                    <TestimonialAvatar id={item.avatar} />
                   </span>
                   <div className="testimonial-card__identity">
                     <strong>{item.name}</strong>

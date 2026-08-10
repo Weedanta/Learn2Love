@@ -1315,10 +1315,6 @@ a:hover .arrow--diagonal {
 .testimonial-card--wine .testimonial-card__identity span {
   color: rgba(246, 228, 179, 0.65);
 }
-.testimonial-card--wine .testimonial-card__avatar {
-  color: var(--deep-wine);
-  background: var(--cream);
-}
 .testimonial-card__stars {
   margin-bottom: 16px;
   color: var(--burgundy);
@@ -1330,14 +1326,29 @@ a:hover .arrow--diagonal {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  color: var(--off-white);
-  background: var(--deep-wine);
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 1rem;
-  font-weight: 600;
+  background: rgba(169, 31, 88, 0.12);
+  color: var(--burgundy);
+  border: 1.5px solid rgba(169, 31, 88, 0.2);
+  box-shadow: 0 4px 12px rgba(50, 24, 34, 0.08);
+  transition: transform 0.25s ease;
+}
+.testimonial-card--pink .testimonial-card__avatar {
+  background: rgba(116, 22, 62, 0.12);
+  color: var(--deep-wine);
+  border-color: rgba(116, 22, 62, 0.2);
+}
+.testimonial-card--wine .testimonial-card__avatar {
+  background: var(--cream);
+  color: var(--deep-wine);
+  border-color: rgba(246, 228, 179, 0.4);
+}
+.testimonial-card__avatar svg {
+  width: 26px;
+  height: 26px;
+  display: block;
 }
 .testimonial-card__quote {
   flex: 1;

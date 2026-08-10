@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/app/admin/actions";
@@ -12,13 +12,13 @@ export default function AdminSidebar({
   userEmail: string;
   children: React.ReactNode;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-
-  // Close mobile drawer on route change
-  useEffect(() => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
     setIsOpen(false);
-  }, [pathname]);
+  }
 
   const isEventsActive =
     pathname === "/admin" ||
