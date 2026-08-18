@@ -62,6 +62,7 @@ export const metadata: Metadata = {
 export default function LinksPage() {
   return (
     <main className="links-page">
+      <div className="links-grain" aria-hidden="true" />
       <div className="links-card">
         <Logo className="links-logo" color="dark" />
         <p className="links-tagline">
