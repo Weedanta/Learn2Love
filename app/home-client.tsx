@@ -26,6 +26,7 @@ import type { ProductRecord } from "@/lib/products";
 import EventCarousel from "@/app/components/events/event-carousel";
 import EventModal from "@/app/components/events/event-modal";
 import Logo from "@/app/components/logo";
+import MobileCTA from "@/app/components/mobile-cta";
 import { TestimonialAvatar } from "@/app/components/testimonial-avatars";
 
 const NAV_ITEMS = [
@@ -75,19 +76,19 @@ const HERO_SLIDES = [
 ] as const;
 
 const PARTNER_LOGOS = [
-  { src: "/images/brandpartner/8 1.png", alt: "Sonaire" },
-  { src: "/images/brandpartner/image 20.png", alt: "Aiki" },
-  { src: "/images/brandpartner/IMG_4960 1.png", alt: "Titisan" },
-  { src: "/images/brandpartner/IMG_4996 1.png", alt: "(at) RUA" },
+  { src: "/images/brandpartner/8 1.png", alt: "Sonaire logo — L2L brand partner" },
+  { src: "/images/brandpartner/image 20.png", alt: "Aiki logo — L2L brand partner" },
+  { src: "/images/brandpartner/IMG_4960 1.png", alt: "Titisan logo — L2L brand partner" },
+  { src: "/images/brandpartner/IMG_4996 1.png", alt: "RUA logo — L2L brand partner" },
   {
     src: "/images/brandpartner/innisfree logo white 1.png",
-    alt: "innisfree",
+    alt: "innisfree logo — L2L brand partner",
   },
   {
     src: "/images/brandpartner/lushglow.png",
-    alt: "Lush & Glow Beauty Lounge",
+    alt: "Lush & Glow Beauty Lounge logo — L2L brand partner",
   },
-  { src: "/images/brandpartner/perla.png", alt: "Perla Essentials" },
+  { src: "/images/brandpartner/perla.png", alt: "Perla Essentials logo — L2L brand partner" },
   // "image 21.png" is excluded: it renders as blank/indeterminate in every
   // preview — confirm with the client what brand it represents (or replace
   // it) before adding it back here.
@@ -980,7 +981,7 @@ export default function HomeClient({
                   <div className="product-card__image">
                     <Image
                       src={product.imageUrl}
-                      alt={product.name}
+                      alt={`${product.name} — Learn 2 Love merchandise`}
                       fill
                       sizes="(max-width: 900px) 92vw, 29vw"
                     />
@@ -1040,7 +1041,7 @@ export default function HomeClient({
             <div className="team-card__photo">
               <Image
                 src="/images/learn2love/founder-puti.jpg"
-                alt="Puti Alysha Raya"
+                alt="Portrait of Puti Alysha Raya, Founder & CEO of Learn 2 Love"
                 fill
                 sizes="(max-width: 800px) 88vw, 22vw"
               />
@@ -1058,7 +1059,7 @@ export default function HomeClient({
             <div className="team-card__photo">
               <Image
                 src="/images/learn2love/founder-adzkia.jpg"
-                alt="Adzkia Diandra"
+                alt="Portrait of Adzkia Diandra, Co-founder & COO of Learn 2 Love"
                 fill
                 sizes="(max-width: 800px) 88vw, 22vw"
               />
@@ -1171,6 +1172,7 @@ export default function HomeClient({
           </span>
         </div>
       </footer>
+      <MobileCTA />
     </main>
   );
 }
