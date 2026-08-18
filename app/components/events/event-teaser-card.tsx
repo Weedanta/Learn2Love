@@ -25,7 +25,7 @@ export default function EventTeaserCard({
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[var(--line)]/20">
           <Image
             src={event.imageUrl}
-            alt={event.title}
+            alt={`Poster for ${event.title} event`}
             fill
             sizes="(max-width: 640px) 80vw, 320px"
             className="object-cover transition-transform duration-500 group-hover:scale-105"

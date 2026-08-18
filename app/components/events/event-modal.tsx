@@ -73,7 +73,7 @@ export default function EventModal({
           <div className="event-card__visual">
             <Image
               src={event.imageUrl}
-              alt={event.title}
+              alt={`Photo for ${event.title} — ${event.dateLabel} at ${event.venue}`}
               fill
               sizes="(max-width: 900px) 92vw, 52vw"
             />
