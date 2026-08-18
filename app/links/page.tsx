@@ -68,9 +68,51 @@ export const metadata: Metadata = {
 
 export default function LinksPage() {
   return (
-    <main className="links-page">
-      <div className="links-grain" aria-hidden="true" />
-      <div className="links-card">
+    <main
+      className="links-page"
+      style={{
+        position: "relative",
+        display: "flex",
+        minHeight: "100svh",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "48px 20px",
+        background: "var(--off-white)",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        className="links-grain"
+        style={{
+          position: "absolute",
+          zIndex: 0,
+          inset: 0,
+          pointerEvents: "none",
+          opacity: 0.08,
+          backgroundImage:
+            "radial-gradient(var(--dark-text) 0.7px, transparent 0.7px)",
+          backgroundSize: "6px 6px",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="links-card"
+        style={{
+          position: "relative",
+          zIndex: 1,
+          display: "flex",
+          width: "min(100%, 420px)",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "12px",
+          padding: "40px 28px 32px",
+          borderRadius: "28px",
+          background: "var(--cream)",
+          boxShadow: "var(--shadow)",
+          border: "1px solid rgba(50, 24, 34, 0.12)",
+          textAlign: "center",
+        }}
+      >
         <Logo className="links-logo" color="dark" />
         <p className="links-tagline">
           A wellness &amp; self-love community for women in Indonesia.
