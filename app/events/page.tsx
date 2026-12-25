@@ -13,12 +13,12 @@ export default async function EventsPage() {
   const events = await getAllVisibleEvents();
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-10 sm:pb-20">
       <Link
         href="/#events"
-        className="text-sm font-medium text-[var(--muted-text)] hover:text-[var(--dark-text)]"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--muted-text)] hover:text-[var(--dark-text)]"
       >
-        ← Kembali ke beranda
+        ← Back to home
       </Link>
       <p className="mb-2 mt-6 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted-text)]">
         L2L Club

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { createClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
 
 /** Raw shape of a row in the Supabase `products` table. */
 export type ProductRow = {
@@ -34,19 +35,28 @@ export function toProductRecord(row: ProductRow): ProductRecord {
   };
 }
 
+const fetchProductRows = unstable_cache(
+  async (): Promise<ProductRow[]> => {
+    const { data, error } = await createPublicClient()
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+
+    // Throw so that a failed request is never cached as "no products".
+    if (error) throw new Error(error.message);
+    return data as ProductRow[];
+  },
+  ["all-products"],
+  { tags: ["products"], revalidate: 60 },
+);
+
 /** Fetches every product, newest first. */
 export async function getAllProducts(): Promise<ProductRecord[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false });
-
-  if (error) {
-    console.error("Failed to load products:", error.message);
+  try {
+    return (await fetchProductRows()).map(toProductRecord);
+  } catch (error) {
+    console.error("Failed to load products:", error);
     return [];
   }
-
-  return (data as ProductRow[]).map(toProductRecord);
 }

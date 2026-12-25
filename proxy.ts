@@ -7,15 +7,8 @@ export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
+// Only the admin area has a session to refresh and guard. Public pages skip
+// this entirely, so visitors never wait on an auth check.
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico, sitemap.xml, robots.txt, manifest (metadata files)
-     * - image/font files
-     */
-    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|manifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/admin/:path*"],
 };

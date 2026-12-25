@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { EventRecord } from "@/lib/events";
+import { COMMUNITY_URL } from "@/app/lib/links";
 import { CloseIcon } from "./icons";
 
 const emptySubscribe = () => () => {};
@@ -23,10 +24,10 @@ export default function EventModal({
   event: EventRecord | null;
   onClose: () => void;
 }) {
-  // Portal to document.body so this fixed-position overlay isn't affected by
-  // the homepage's Lenis smooth-scroll / GSAP ScrollTrigger pinning, which
-  // apply transforms to ancestors and would otherwise break `position:
-  // fixed` (making the modal render clipped/un-scrollable).
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Portal to document.body so no transformed or clipped ancestor can become
+  // the containing block of this fixed-position overlay.
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -35,15 +36,33 @@ export default function EventModal({
 
   useEffect(() => {
     if (!event) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key !== "Tab") return;
+      // Keep keyboard focus inside the dialog.
+      const items = closeRef.current
+        ?.closest(".event-modal-shell")
+        ?.querySelectorAll<HTMLElement>("a[href], button");
+      if (!items?.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus({ preventScroll: true });
     };
   }, [event, onClose]);
 
@@ -55,15 +74,17 @@ export default function EventModal({
       role="dialog"
       aria-modal="true"
       aria-label={event.title}
+      data-lenis-prevent
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div className="event-modal-shell">
         <button
+          ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="Tutup"
+          aria-label="Close event details"
           className="event-modal-close"
         >
           <CloseIcon />
@@ -77,7 +98,7 @@ export default function EventModal({
               fill
               sizes="(max-width: 900px) 92vw, 52vw"
             />
-            {event.slotsLabel && (
+            {event.slotsLabel && !event.isPast && (
               <div className="event-card__badge">{event.slotsLabel}</div>
             )}
           </div>
@@ -121,7 +142,23 @@ export default function EventModal({
                 </ul>
               </div>
             )}
-            {event.formHref && (
+            {event.isPast || !event.formHref ? (
+              <div className="event-next-step">
+                <p>
+                  {event.isPast
+                    ? "This event has ended. Join the community to hear about the next one first."
+                    : "Registration details are shared in our community group."}
+                </p>
+                <a
+                  className="button button--dark button--wide"
+                  href={COMMUNITY_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Join Community Group <Arrow />
+                </a>
+              </div>
+            ) : (
               <a
                 className="button button--dark button--wide"
                 href={event.formHref}

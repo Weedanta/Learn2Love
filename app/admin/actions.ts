@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import type { EventStatus } from "@/lib/events";
@@ -110,6 +110,7 @@ export async function createEvent(
   if (error) return { error: error.message };
 
   revalidatePath("/admin");
+  updateTag("events");
   revalidatePath("/");
   redirect("/admin");
 }
@@ -148,6 +149,7 @@ export async function updateEvent(
   if (error) return { error: error.message };
 
   revalidatePath("/admin");
+  updateTag("events");
   revalidatePath("/");
   redirect("/admin");
 }
@@ -161,6 +163,7 @@ export async function deleteEvent(formData: FormData) {
   await supabase.from("events").delete().eq("id", id);
 
   revalidatePath("/admin");
+  updateTag("events");
   revalidatePath("/");
 }
 
@@ -203,6 +206,7 @@ export async function createProduct(
   if (error) return { error: error.message };
 
   revalidatePath("/admin/products");
+  updateTag("products");
   revalidatePath("/");
   redirect("/admin/products");
 }
@@ -231,6 +235,7 @@ export async function updateProduct(
   if (error) return { error: error.message };
 
   revalidatePath("/admin/products");
+  updateTag("products");
   revalidatePath("/");
   redirect("/admin/products");
 }
@@ -244,5 +249,6 @@ export async function deleteProduct(formData: FormData) {
   await supabase.from("products").delete().eq("id", id);
 
   revalidatePath("/admin/products");
+  updateTag("products");
   revalidatePath("/");
 }
