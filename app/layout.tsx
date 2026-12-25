@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource/fraunces/400.css";
-import "@fontsource/fraunces/400-italic.css";
+import { fontVariables } from "./fonts";
 import { getSiteUrl } from "./lib/site-url";
 import "./globals.css";
 
@@ -103,7 +98,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-ID">
+    <html
+      lang="en-ID"
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+    >
       <body>{children}</body>
     </html>
   );

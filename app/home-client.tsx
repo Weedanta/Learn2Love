@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -9,16 +10,7 @@ import {
   type ReactNode,
   type TouchEvent as ReactTouchEvent,
 } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import Link from "next/link";
 import type { EventRecord } from "@/lib/events";
@@ -27,6 +19,7 @@ import EventCarousel from "@/app/components/events/event-carousel";
 import EventModal from "@/app/components/events/event-modal";
 import Logo from "@/app/components/logo";
 import MobileCTA from "@/app/components/mobile-cta";
+import { COMMUNITY_URL, INSTAGRAM_URL } from "@/app/lib/links";
 import { TestimonialAvatar } from "@/app/components/testimonial-avatars";
 
 const NAV_ITEMS = [
@@ -46,7 +39,7 @@ const HERO_SLIDES = [
     alt: "A diverse group of young women sharing a joyful moment outdoors",
     positionDesktop: "center 48%",
     positionMobile: "58% center",
-    ctaPrimary: { label: "Join L2L Club", href: "#join" },
+    ctaPrimary: { label: "Join L2L Club", href: COMMUNITY_URL },
     ctaSecondary: { label: "Partner With Us", href: "#partnership" },
   },
   {
@@ -58,7 +51,7 @@ const HERO_SLIDES = [
     alt: "Women moving together during an outdoor yoga session",
     positionDesktop: "center 54%",
     positionMobile: "52% center",
-    ctaPrimary: { label: "Join L2L Club", href: "#join" },
+    ctaPrimary: { label: "Join L2L Club", href: COMMUNITY_URL },
     ctaSecondary: undefined,
   },
   {
@@ -151,6 +144,7 @@ const EXPERIENCES = [
   },
 ];
 
+/** Fades in once on scroll. Styling lives in `.reveal`; see useReveal. */
 function Reveal({
   children,
   className = "",
@@ -160,18 +154,100 @@ function Reveal({
   className?: string;
   delay?: number;
 }) {
-  const reduceMotion = useReducedMotion();
   return (
-    <motion.div
-      className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 36 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+    <div
+      className={`reveal ${className}`}
+      style={{ "--reveal-delay": `${delay}s` } as CSSProperties}
     >
       {children}
-    </motion.div>
+    </div>
   );
+}
+
+/** One observer for every `.reveal` element, dropped as each one appears. */
+function useReveal() {
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          // Anything already scrolled past (e.g. after opening /#product)
+          // must not be left invisible.
+          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) {
+            continue;
+          }
+          (entry.target as HTMLElement).dataset.visible = "";
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    document
+      .querySelectorAll(".reveal")
+      .forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+}
+
+/** The nav section currently crossing the middle of the screen, if any. */
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const href = `#${target.id}`;
+          setActive((current) =>
+            isIntersecting ? href : current === href ? null : current,
+          );
+        }
+      },
+      { rootMargin: "-45% 0px -54% 0px" },
+    );
+    for (const { href } of NAV_ITEMS) {
+      const section = document.querySelector(href);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, []);
+  return active;
+}
+
+/**
+ * Inertia for mouse wheels only. Touch screens already scroll smoothly, so
+ * they never download it. Paused while an overlay is open.
+ */
+function useSmoothWheel(paused: boolean) {
+  const lenisRef = useRef<Lenis | null>(null);
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) lenisRef.current?.stop();
+    else lenisRef.current?.start();
+  }, [paused]);
+
+  useEffect(() => {
+    const media = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    if (!media.matches) return;
+    let cancelled = false;
+    import("lenis").then(({ default: LenisScroll }) => {
+      if (cancelled) return;
+      // Sections define their own scroll-margin-top, which Lenis respects.
+      lenisRef.current = new LenisScroll({
+        anchors: true,
+        autoRaf: true,
+        lerp: 0.12,
+      });
+      if (pausedRef.current) lenisRef.current.stop();
+    });
+    return () => {
+      cancelled = true;
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
 }
 
 function FlowerMark({ dark = false }: { dark?: boolean }) {
@@ -201,9 +277,11 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 
 export default function HomeClient({
   events,
+  hasPastEvents,
   products,
 }: {
   events: EventRecord[];
+  hasPastEvents: boolean;
   products: ProductRecord[];
 }) {
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
@@ -211,9 +289,14 @@ export default function HomeClient({
   const [scrolled, setScrolled] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [slidesPaused, setSlidesPaused] = useState(false);
+  const [slideChanged, setSlideChanged] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+  const [pageLoaded, setPageLoaded] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
   const touchStartX = useRef<number | null>(null);
 
   const goToSlide = (index: number) => {
+    setSlideChanged(true);
     setActiveSlide(
       ((index % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length,
     );
@@ -239,21 +322,47 @@ export default function HomeClient({
     setSlidesPaused(false);
   };
 
+  const overlayOpen = menuOpen || selectedEvent !== null;
+  const heroIdle = slidesPaused || overlayOpen || !heroVisible;
+
+  // `activeSlide` is a dependency so that picking a slide by hand always
+  // gives it a full six seconds.
   useEffect(() => {
-    if (slidesPaused) return;
+    if (heroIdle) return;
     const timer = setInterval(() => {
+      if (document.hidden) return;
+      setSlideChanged(true);
       setActiveSlide((index) => (index + 1) % HERO_SLIDES.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [slidesPaused]);
-  const rootRef = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 28,
-    mass: 0.2,
-  });
+  }, [heroIdle, activeSlide]);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setHeroVisible(entry.isIntersecting),
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
+  // Slides 2 and 3 load after the page itself, so they never compete with the
+  // first image but are ready before the first transition.
+  useEffect(() => {
+    const onLoad = () => setPageLoaded(true);
+    if (document.readyState === "complete") {
+      const timer = setTimeout(onLoad, 0);
+      return () => clearTimeout(timer);
+    }
+    window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
+
+  useReveal();
+  useSmoothWheel(overlayOpen);
+  const activeSection = useActiveSection();
+  const closeEvent = useCallback(() => setSelectedEvent(null), []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -263,126 +372,27 @@ export default function HomeClient({
   }, []);
 
   useEffect(() => {
-    if (reduceMotion) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({
-      anchors: { offset: -84 },
-      smoothWheel: true,
-      duration: 1.05,
-    });
-    const updateScroll = () => ScrollTrigger.update();
-    const tick = (time: number) => lenis.raf(time * 1000);
-    lenis.on("scroll", updateScroll);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    const context = gsap.context(() => {
-      gsap.utils
-        .toArray<HTMLElement>("[data-parallax]")
-        .forEach((element, index) => {
-          gsap.to(element, {
-            yPercent: index % 2 === 0 ? -10 : 8,
-            ease: "none",
-            scrollTrigger: {
-              trigger: element,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.2,
-            },
-          });
-        });
-      gsap.utils
-        .toArray<HTMLElement>("[data-drift]")
-        .forEach((element, index) => {
-          gsap.to(element, {
-            x: index % 2 === 0 ? 22 : -22,
-            rotation: index % 2 === 0 ? 2 : -2,
-            ease: "none",
-            scrollTrigger: {
-              trigger: element,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.5,
-            },
-          });
-        });
-
-      const experienceStage =
-        document.querySelector<HTMLElement>(".experience-stage");
-      const experienceScroller = document.querySelector<HTMLElement>(
-        ".experience-scroller",
-      );
-      const experienceTrack =
-        document.querySelector<HTMLElement>(".experience-track");
-      const experienceProgress = document.querySelector<HTMLElement>(
-        ".experience-progress__fill",
-      );
-
-      if (
-        experienceStage &&
-        experienceScroller &&
-        experienceTrack &&
-        experienceProgress
-      ) {
-        const horizontalDistance = () =>
-          Math.max(
-            0,
-            experienceTrack.scrollWidth - experienceScroller.clientWidth,
-          );
-        const experienceTimeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: experienceStage,
-            start: () => (window.innerWidth <= 900 ? "top 78px" : "top 92px"),
-            end: () =>
-              `+=${Math.max(horizontalDistance(), window.innerHeight * 0.8)}`,
-            scrub: 0.85,
-            pin: true,
-            pinSpacing: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        experienceTimeline
-          .to(
-            experienceTrack,
-            { x: () => -horizontalDistance(), ease: "none", duration: 1 },
-            0,
-          )
-          .fromTo(
-            experienceProgress,
-            { scaleX: 0 },
-            { scaleX: 1, ease: "none", duration: 1 },
-            0,
-          );
-      }
-    }, rootRef);
-
-    return () => {
-      context.revert();
-      lenis.off("scroll", updateScroll);
-      lenis.destroy();
-      gsap.ticker.remove(tick);
+    if (!menuOpen) return;
+    document.body.classList.add("menu-open");
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
     };
-  }, [reduceMotion]);
-
-  useEffect(() => {
-    document.body.classList.toggle("menu-open", menuOpen);
-    return () => document.body.classList.remove("menu-open");
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.classList.remove("menu-open");
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
+  const slide = HERO_SLIDES[activeSlide];
 
   return (
-    <main ref={rootRef}>
+    <main>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <motion.div
-        className="scroll-progress"
-        style={{ scaleX: progress }}
-        aria-hidden="true"
-      />
+      <div className="scroll-progress" aria-hidden="true" />
 
       <header
         className={`site-header${scrolled ? " site-header--scrolled" : ""}`}
@@ -397,12 +407,21 @@ export default function HomeClient({
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => (
-            <a href={item.href} key={item.href}>
+            <a
+              href={item.href}
+              key={item.href}
+              aria-current={activeSection === item.href ? "true" : undefined}
+            >
               {item.label}
             </a>
           ))}
         </nav>
-        <a className="nav-cta" href="#join">
+        <a
+          className="nav-cta"
+          href={COMMUNITY_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
           Join L2L Club <Arrow diagonal />
         </a>
         <button
@@ -418,27 +437,9 @@ export default function HomeClient({
         </button>
       </header>
 
-      <motion.div
+      <div
         id="mobile-navigation"
-        className="mobile-menu"
-        initial={false}
-        animate={menuOpen ? "open" : "closed"}
-        variants={{
-          open: {
-            opacity: 1,
-            pointerEvents: "auto",
-            clipPath: "circle(150% at 92% 3%)",
-          },
-          closed: {
-            opacity: 0,
-            pointerEvents: "none",
-            clipPath: "circle(0% at 92% 3%)",
-          },
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.55,
-          ease: [0.16, 1, 0.3, 1],
-        }}
+        className={`mobile-menu${menuOpen ? " mobile-menu--open" : ""}`}
       >
         <span className="mobile-menu__eyebrow">
           for the girls who want peace AND ambition.
@@ -449,13 +450,18 @@ export default function HomeClient({
               <span>0{index + 1}</span> {item.label}
             </a>
           ))}
-          <a href="#join" onClick={closeMenu}>
+          <a
+            href={COMMUNITY_URL}
+            target="_blank"
+            rel="noreferrer"
+            onClick={closeMenu}
+          >
             <span>05</span> Join L2L Club
           </a>
         </nav>
         <div className="mobile-menu__footer">
           <a
-            href="https://www.instagram.com/we.learntolove"
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noreferrer"
           >
@@ -463,10 +469,11 @@ export default function HomeClient({
           </a>
           <a href="mailto:learntolove.idn@gmail.com">Email us ↗</a>
         </div>
-      </motion.div>
+      </div>
 
       <section
         id="top"
+        ref={heroRef}
         className="hero"
         aria-labelledby="hero-title"
         onMouseEnter={() => setSlidesPaused(true)}
@@ -474,97 +481,83 @@ export default function HomeClient({
         onTouchStart={handleHeroTouchStart}
         onTouchEnd={handleHeroTouchEnd}
       >
+        {HERO_SLIDES.map((item, index) =>
+          index === 0 || pageLoaded ? (
+            <div
+              key={item.image}
+              className="hero-background"
+              data-active={index === activeSlide}
+              aria-hidden={index !== activeSlide}
+              style={
+                {
+                  "--hero-position-desktop": item.positionDesktop,
+                  "--hero-position-mobile": item.positionMobile,
+                } as CSSProperties
+              }
+            >
+              <Image
+                src={item.image}
+                alt={item.alt}
+                fill
+                preload={index === 0}
+                loading={index === 0 ? undefined : "eager"}
+                sizes="100vw"
+                className="hero-background__image"
+              />
+            </div>
+          ) : null,
+        )}
         <div className="hero-overlay" aria-hidden="true" />
         <div className="hero-grain" aria-hidden="true" />
-        {(() => {
-          const slide = HERO_SLIDES[activeSlide];
-          return (
-            <>
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={`background-${activeSlide}`}
-                  className="hero-background"
-                  style={
-                    {
-                      position: "absolute",
-                      inset: "-1.5%",
-                      "--hero-position-desktop": slide.positionDesktop,
-                      "--hero-position-mobile": slide.positionMobile,
-                    } as CSSProperties
-                  }
-                  initial={reduceMotion ? false : { opacity: 0, scale: 1.035 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0 }}
-                  transition={{
-                    duration: reduceMotion ? 0 : 0.9,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
+        <div
+          key={activeSlide}
+          id="main-content"
+          className={`hero-copy${slideChanged ? " hero-copy--enter" : ""}`}
+        >
+          <p className="hero-kicker">
+            <FlowerMark /> {slide.tags.join(" · ")}
+          </p>
+          <h1
+            id="hero-title"
+            className={`hero-title${slide.headline.length > 35 ? " hero-title--long" : ""}`}
+          >
+            <span>{slide.headline}</span>
+          </h1>
+          <div className="hero-bottom">
+            <p>{slide.subhead}</p>
+            <div className="hero-actions">
+              <a
+                className="button button--light"
+                href={slide.ctaPrimary.href}
+                {...(slide.ctaPrimary.href === COMMUNITY_URL
+                  ? { target: "_blank", rel: "noreferrer" }
+                  : {})}
+              >
+                {slide.ctaPrimary.label}{" "}
+                <Arrow diagonal={slide.ctaPrimary.href === COMMUNITY_URL} />
+              </a>
+              {slide.ctaSecondary ? (
+                <a
+                  className="text-link text-link--light"
+                  href={slide.ctaSecondary.href}
                 >
-                  <Image
-                    src={slide.image}
-                    alt={slide.alt}
-                    fill
-                    priority={activeSlide === 0}
-                    sizes="100vw"
-                    className="hero-background__image"
-                  />
-                </motion.div>
-              </AnimatePresence>
-              <AnimatePresence initial={false} mode="wait">
-                <motion.div
-                  key={`copy-${activeSlide}`}
-                  id="main-content"
-                  className="hero-copy"
-                  initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -24 }}
-                  transition={{
-                    duration: reduceMotion ? 0 : 0.6,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                >
-                  <p className="hero-kicker">
-                    <FlowerMark /> {slide.tags.join(" · ")}
-                  </p>
-                  <h1
-                    id="hero-title"
-                    className={`hero-title${slide.headline.length > 35 ? " hero-title--long" : ""}`}
-                  >
-                    <span>{slide.headline}</span>
-                  </h1>
-                  <div className="hero-bottom">
-                    <p>{slide.subhead}</p>
-                    <div className="hero-actions">
-                      <a
-                        className="button button--light"
-                        href={slide.ctaPrimary.href}
-                      >
-                        {slide.ctaPrimary.label} <Arrow />
-                      </a>
-                      {slide.ctaSecondary ? (
-                        <a
-                          className="text-link text-link--light"
-                          href={slide.ctaSecondary.href}
-                        >
-                          {slide.ctaSecondary.label}
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </>
-          );
-        })()}
+                  {slide.ctaSecondary.label}
+                </a>
+              ) : null}
+            </div>
+            {slide.ctaPrimary.href === COMMUNITY_URL ? (
+              <p className="hero-note">Opens our WhatsApp community group</p>
+            ) : null}
+          </div>
+        </div>
 
-        <div className="hero-dots" role="tablist" aria-label="Hero slides">
-          {HERO_SLIDES.map((_, index) => (
+        <div className="hero-dots" role="group" aria-label="Hero slides">
+          {HERO_SLIDES.map((item, index) => (
             <button
-              key={index}
+              key={item.image}
               type="button"
-              role="tab"
-              aria-selected={index === activeSlide}
-              aria-label={`Show slide ${index + 1}`}
+              aria-current={index === activeSlide ? "true" : undefined}
+              aria-label={`Show slide ${index + 1} of ${HERO_SLIDES.length}`}
               className={`hero-dot${index === activeSlide ? " hero-dot--active" : ""}`}
               onClick={() => goToSlide(index)}
             />
@@ -642,9 +635,9 @@ export default function HomeClient({
                 reconnect with yourself, and build meaningful connections with
                 other women across Indonesia.
               </p>
-              {events.length > 0 && (
+              {(events.length > 0 || hasPastEvents) && (
                 <Link href="/events" className="event-view-all">
-                  View All Events
+                  {events.length > 0 ? "View All Events" : "See Past Events"}
                 </Link>
               )}
             </div>
@@ -663,7 +656,7 @@ export default function HomeClient({
               </p>
               <a
                 className="button button--dark"
-                href="https://www.instagram.com/we.learntolove"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -674,7 +667,7 @@ export default function HomeClient({
         </div>
       </section>
 
-      <EventModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+      <EventModal event={selectedEvent} onClose={closeEvent} />
 
       <section id="about" className="section about-section">
         <div className="section-shell about-grid">
@@ -774,34 +767,31 @@ export default function HomeClient({
           </Reveal>
         </div>
         <div className="experience-stage">
-          <div className="experience-progress" aria-hidden="true">
-            <span>Keep scrolling</span>
-            <div className="experience-progress__rail">
-              <span className="experience-progress__fill" />
+          <div className="experience-pin">
+            <div className="experience-progress" aria-hidden="true">
+              <span className="experience-hint--pinned">Keep scrolling</span>
+              <span className="experience-hint--swipe">Swipe to explore</span>
+              <div className="experience-progress__rail">
+                <span className="experience-progress__fill" />
+              </div>
             </div>
-            <span>01 / 04</span>
-          </div>
-          <div className="experience-scroller">
-            <div className="experience-track">
-              {EXPERIENCES.map((item, index) => (
-                <motion.article
-                  className={`experience-card experience-card--${index + 1}`}
-                  key={item.title}
-                  whileHover={reduceMotion ? undefined : { y: -10 }}
-                  transition={{ type: "spring", stiffness: 180, damping: 18 }}
-                >
-                  <div className="experience-card__image">
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      fill
-                      sizes="(max-width: 700px) 78vw, 34vw"
-                    />
-                  </div>
-                  <span>{item.label}</span>
-                  <h3>{item.title}</h3>
-                </motion.article>
-              ))}
+            <div className="experience-scroller">
+              <div className="experience-track">
+                {EXPERIENCES.map((item) => (
+                  <article className="experience-card" key={item.title}>
+                    <div className="experience-card__image">
+                      <Image
+                        src={item.src}
+                        alt={item.alt}
+                        fill
+                        sizes="(max-width: 700px) 78vw, 34vw"
+                      />
+                    </div>
+                    <span>{item.label}</span>
+                    <h3>{item.title}</h3>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -821,25 +811,14 @@ export default function HomeClient({
           </Reveal>
           <div className="testimonial-grid">
             {TESTIMONIALS.map((item, index) => (
-              <motion.article
-                className={`testimonial-card testimonial-card--${item.variant}`}
+              <article
+                className={`reveal testimonial-card testimonial-card--${item.variant}`}
                 key={item.tag}
-                initial={reduceMotion ? false : { opacity: 0, y: 40, rotate: 0 }}
-                whileInView={
-                  reduceMotion
-                    ? undefined
-                    : { opacity: 1, y: 0, rotate: item.rotate }
-                }
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.7,
-                  delay: index * 0.1,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                whileHover={
-                  reduceMotion
-                    ? undefined
-                    : { rotate: 0, y: -10, scale: 1.03 }
+                style={
+                  {
+                    "--reveal-delay": `${index * 0.1}s`,
+                    "--tilt": `${item.rotate}deg`,
+                  } as CSSProperties
                 }
               >
                 <div className="testimonial-card__stars" aria-hidden="true">
@@ -857,7 +836,7 @@ export default function HomeClient({
                     <span>{item.tag}</span>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         </div>
@@ -1005,7 +984,7 @@ export default function HomeClient({
               </p>
               <a
                 className="button button--dark"
-                href="https://www.instagram.com/we.learntolove"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -1013,11 +992,11 @@ export default function HomeClient({
               </a>
             </Reveal>
           )}
-          <p className="product-footnote">
+          <p id="shopee-coming-soon" className="product-footnote">
             Grab yours at our next L2L Club event. Online store on Shopee
             coming soon.{" "}
-            <a className="text-link" href="#shopee-coming-soon">
-              Preview on Shopee <Arrow />
+            <a className="text-link" href="#events">
+              See events <Arrow />
             </a>
           </p>
         </div>
@@ -1093,7 +1072,7 @@ export default function HomeClient({
           <div className="join-actions">
             <a
               className="button button--dark"
-              href="https://chat.whatsapp.com/FLkJ4koILoQHhFACOFsybb"
+              href={COMMUNITY_URL}
               target="_blank"
               rel="noreferrer"
             >
@@ -1146,7 +1125,7 @@ export default function HomeClient({
               WhatsApp: 0851-2196-3433 (Min Love) ↗
             </a>
             <a
-              href="https://www.instagram.com/we.learntolove"
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noreferrer"
             >

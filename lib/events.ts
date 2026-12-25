@@ -1,6 +1,7 @@
 import "server-only";
 
-import { createClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
 
 export type EventStatus = "draft" | "upcoming" | "past";
 
@@ -40,6 +41,8 @@ export type EventRecord = {
   imageUrl: string;
   badgeLabel: string;
   priceLabel: string;
+  /** True once the event is marked past or its date has gone by. */
+  isPast: boolean;
 };
 
 const FALLBACK_IMAGE = "/images/learn2love/event-yoga.jpg";
@@ -53,7 +56,14 @@ export function parseRequirements(raw: string | null): string[] {
     .filter(Boolean);
 }
 
-export function toEventRecord(row: EventRow): EventRecord {
+/** Today as YYYY-MM-DD in Jakarta, comparable with `event_date`. */
+function todayInJakarta(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+}
+
+export function toEventRecord(row: EventRow, today: string): EventRecord {
   return {
     id: row.id,
     title: row.title,
@@ -68,50 +78,42 @@ export function toEventRecord(row: EventRow): EventRecord {
     imageUrl: row.image_url || FALLBACK_IMAGE,
     badgeLabel: row.badge_label ?? "",
     priceLabel: row.price_label ?? "",
+    isPast: row.status === "past" || row.event_date.slice(0, 10) < today,
   };
 }
 
-/** Fetches every event with status "upcoming", soonest first. */
-export async function getUpcomingEvents(limit?: number): Promise<EventRecord[]> {
-  const supabase = await createClient();
-  let query = supabase
-    .from("events")
-    .select("*")
-    .eq("status", "upcoming")
-    .order("event_date", { ascending: true });
+// Shared by all visitors. Admin edits expire the tag immediately (see
+// app/admin/actions.ts); the timer only covers edits made elsewhere.
+const fetchVisibleRows = unstable_cache(
+  async (): Promise<EventRow[]> => {
+    const { data, error } = await createPublicClient()
+      .from("events")
+      .select("*")
+      .in("status", ["upcoming", "past"])
+      .order("event_date", { ascending: true });
 
-  if (limit) query = query.limit(limit);
+    // Throw so that a failed request is never cached as "no events".
+    if (error) throw new Error(error.message);
+    return data as EventRow[];
+  },
+  ["visible-events"],
+  { tags: ["events"], revalidate: 60 },
+);
 
-  const { data, error } = await query;
-
-  if (error) {
-    console.error("Failed to load upcoming events:", error.message);
-    return [];
-  }
-
-  return (data as EventRow[]).map(toEventRecord);
-}
-
-/** Fetches upcoming events first, then past events (soonest/most recent first). */
+/** Upcoming events first (soonest first), then past ones (latest first). */
 export async function getAllVisibleEvents(): Promise<EventRecord[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("events")
-    .select("*")
-    .in("status", ["upcoming", "past"])
-    .order("status", { ascending: true }) // "past" < "upcoming" alphabetically is wrong, so sort client-side below
-    .order("event_date", { ascending: true });
-
-  if (error) {
-    console.error("Failed to load events:", error.message);
+  let rows: EventRow[];
+  try {
+    rows = await fetchVisibleRows();
+  } catch (error) {
+    console.error("Failed to load events:", error);
     return [];
   }
 
-  const rows = data as EventRow[];
-  const upcoming = rows.filter((r) => r.status === "upcoming");
-  const past = rows
-    .filter((r) => r.status === "past")
-    .sort((a, b) => b.event_date.localeCompare(a.event_date));
-
-  return [...upcoming, ...past].map(toEventRecord);
+  const today = todayInJakarta();
+  const events = rows.map((row) => toEventRecord(row, today));
+  return [
+    ...events.filter((event) => !event.isPast),
+    ...events.filter((event) => event.isPast).reverse(),
+  ];
 }

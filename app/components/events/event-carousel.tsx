@@ -36,7 +36,7 @@ export default function EventCarousel({
         <div className="pointer-events-none mt-5 flex items-center justify-center gap-3 sm:absolute sm:inset-y-0 sm:mt-0 sm:w-full sm:items-center sm:justify-between sm:px-0">
           <button
             type="button"
-            aria-label="Sebelumnya"
+            aria-label="Previous events"
             onClick={() => scrollByAmount("left")}
             className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] bg-white text-[var(--dark-text)] shadow-sm transition-colors hover:bg-[var(--cream)] sm:-translate-x-5"
           >
@@ -44,7 +44,7 @@ export default function EventCarousel({
           </button>
           <button
             type="button"
-            aria-label="Berikutnya"
+            aria-label="Next events"
             onClick={() => scrollByAmount("right")}
             className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] bg-white text-[var(--dark-text)] shadow-sm transition-colors hover:bg-[var(--cream)] sm:translate-x-5"
           >

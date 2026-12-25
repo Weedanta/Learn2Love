@@ -59,8 +59,18 @@ export default function EventTeaserCard({
             )}
           </div>
 
-          <span className="mt-auto inline-flex w-full items-center justify-center rounded-full bg-[var(--burgundy)] px-4 py-2.5 text-sm font-semibold text-[var(--off-white)] transition-opacity group-hover:opacity-90">
-            Get Tickets
+          <span
+            className={`mt-auto inline-flex w-full items-center justify-center rounded-full border border-[var(--burgundy)] px-4 py-2.5 text-sm font-semibold transition-opacity group-hover:opacity-90 ${
+              event.isPast
+                ? "text-[var(--burgundy)]"
+                : "bg-[var(--burgundy)] text-[var(--off-white)]"
+            }`}
+          >
+            {event.isPast
+              ? "View details"
+              : event.formHref
+                ? "Details & registration"
+                : "Event details"}
           </span>
         </div>
       </div>

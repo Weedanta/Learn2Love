@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const [page, globals] = await Promise.all([
+const [page, globals, links] = await Promise.all([
   readFile(new URL("../app/home-client.tsx", import.meta.url), "utf8"),
   readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  readFile(new URL("../app/lib/links.ts", import.meta.url), "utf8"),
 ]);
 
 test("navbar matches the brief menu and CTA", () => {
@@ -159,7 +160,8 @@ test("CTA banner and footer match the brief's exact copy and links", () => {
     /Join the L2L Club community group for event updates/,
   );
   assert.match(page, /Join Community Group/);
-  assert.match(page, /chat\.whatsapp\.com\/FLkJ4koILoQHhFACOFsybb/);
+  assert.match(links, /chat\.whatsapp\.com\/FLkJ4koILoQHhFACOFsybb/);
+  assert.match(page, /href=\{COMMUNITY_URL\}/);
   assert.match(page, />\s*Partner With Us\s*</);
   assert.match(
     page,
@@ -171,4 +173,22 @@ test("CTA banner and footer match the brief's exact copy and links", () => {
     page,
     /© 2026 Learn2Love\. All rights reserved\. Made with love, in\s+Jakarta, Indonesia\./,
   );
+});
+
+test("join actions open the community directly instead of scrolling to another button", () => {
+  assert.doesNotMatch(page, /href(?:=|: )"#join"/);
+  assert.match(page, /label: "Join L2L Club", href: COMMUNITY_URL/);
+});
+
+test("every in-page link points at a section that exists", () => {
+  const targets = [...page.matchAll(/href(?:=|: )"#([\w-]+)"/g)].map((m) => m[1]);
+  assert.ok(targets.length > 0);
+  for (const id of targets) {
+    assert.ok(page.includes(`id="${id}"`), `missing section #${id}`);
+  }
+});
+
+test("section heights never depend on a script-driven pin", () => {
+  assert.doesNotMatch(page, /gsap|ScrollTrigger/);
+  assert.match(globals, /view-timeline: --experience/);
 });

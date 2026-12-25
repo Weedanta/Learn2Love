@@ -1,6 +1,6 @@
 export default function EventsLoading() {
   return (
-    <main className="mx-auto max-w-6xl px-6 py-16 sm:py-20" role="status" aria-label="Loading events">
+    <main className="mx-auto max-w-6xl px-6 pb-16 pt-10 sm:pb-20" role="status" aria-label="Loading events">
       <div className="h-4 w-36 rounded bg-[var(--line)]/20 animate-pulse" />
       
       <div className="mb-2 mt-6 h-3 w-20 rounded bg-[var(--line)]/20 animate-pulse" />

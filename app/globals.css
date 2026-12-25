@@ -2,8 +2,9 @@
 @import "tailwindcss/utilities.css";
 
 :root {
-  --font-sans: "Poppins";
-  --font-serif: "Fraunces";
+  --font-sans: var(--font-poppins);
+  --font-serif: var(--font-fraunces);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --burgundy: #a91f58;
   --deep-wine: #74163e;
   --soft-pink: #eaa4bd;
@@ -19,7 +20,6 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: auto;
   background: var(--off-white);
 }
 body {
@@ -96,7 +96,69 @@ p {
   left: 0;
   height: 3px;
   background: var(--pale-yellow);
+  transform: scaleX(0);
   transform-origin: 0 50%;
+}
+
+/* Motion. Everything here runs on opacity, transform and translate, so the
+   browser can animate it off the main thread. `.reveal` only hides content
+   when scripting is on and motion is welcome. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal:not([data-visible]) {
+    opacity: 0;
+  }
+  .reveal[data-visible] {
+    animation: reveal-in 0.7s var(--ease-out) var(--reveal-delay, 0s) backwards;
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  @supports (animation-timeline: view()) {
+    .scroll-progress {
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+    [data-parallax] {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+    [data-drift] {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes parallax {
+  from {
+    translate: 0 24px;
+  }
+  to {
+    translate: 0 -24px;
+  }
+}
+@keyframes drift {
+  from {
+    translate: -11px 0;
+  }
+  to {
+    translate: 11px 0;
+  }
 }
 .section {
   position: relative;
@@ -277,15 +339,14 @@ a:hover .arrow--diagonal {
     color 0.35s ease,
     background 0.35s ease,
     border-color 0.35s ease,
-    box-shadow 0.35s ease,
-    backdrop-filter 0.35s ease;
+    box-shadow 0.35s ease;
 }
 .site-header--scrolled {
   color: var(--dark-text);
-  background: rgba(255, 249, 238, 0.88);
+  background: rgba(255, 249, 238, 0.92);
   border-color: rgba(50, 24, 34, 0.12);
   box-shadow: 0 8px 30px rgba(50, 24, 34, 0.08);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(12px);
 }
 .desktop-nav {
   display: flex;
@@ -309,7 +370,8 @@ a:hover .arrow--diagonal {
   transform-origin: right;
   transition: transform 0.35s ease;
 }
-.desktop-nav a:hover:after {
+.desktop-nav a:hover:after,
+.desktop-nav a[aria-current]:after {
   transform: scaleX(1);
   transform-origin: left;
 }
@@ -364,6 +426,19 @@ a:hover .arrow--diagonal {
   padding: 125px 28px 34px;
   color: var(--cream);
   background: var(--deep-wine);
+  visibility: hidden;
+  opacity: 0;
+  clip-path: circle(0% at 92% 3%);
+  transition:
+    clip-path 0.5s var(--ease-out),
+    opacity 0.3s ease,
+    visibility 0s 0.5s;
+}
+.mobile-menu--open {
+  visibility: visible;
+  opacity: 1;
+  clip-path: circle(150% at 92% 3%);
+  transition-delay: 0s;
 }
 .mobile-menu__eyebrow {
   font-family: var(--font-serif), Georgia, serif;
@@ -413,7 +488,15 @@ a:hover .arrow--diagonal {
   z-index: 0;
   inset: -1.5%;
   overflow: hidden;
-  will-change: opacity, transform;
+  opacity: 0;
+  transform: scale(1.035);
+  transition:
+    opacity 0.9s ease,
+    transform 1.4s var(--ease-out);
+}
+.hero-background[data-active="true"] {
+  opacity: 1;
+  transform: none;
 }
 .hero-background__image {
   object-fit: cover;
@@ -434,10 +517,9 @@ a:hover .arrow--diagonal {
   z-index: 2;
   inset: 0;
   pointer-events: none;
-  opacity: 0.1;
+  opacity: 0.03;
   background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.7px, transparent 0.7px);
   background-size: 6px 6px;
-  mix-blend-mode: soft-light;
 }
 .hero-copy {
   position: relative;
@@ -447,6 +529,9 @@ a:hover .arrow--diagonal {
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+.hero-copy--enter {
+  animation: reveal-in 0.6s var(--ease-out);
 }
 .hero-kicker {
   display: flex;
@@ -505,6 +590,10 @@ a:hover .arrow--diagonal {
   line-height: 1.65;
   text-shadow: 0 2px 20px rgba(25, 3, 14, 0.42);
 }
+.hero-bottom > .hero-note {
+  margin-top: -10px;
+  font-size: 0.75rem;
+}
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -515,25 +604,30 @@ a:hover .arrow--diagonal {
 .hero-dots {
   position: absolute;
   z-index: 4;
-  bottom: 24px;
+  bottom: 14px;
   left: 50%;
   display: flex;
-  gap: 10px;
+  gap: 4px;
   transform: translateX(-50%);
 }
 .hero-dot {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+}
+.hero-dot:before {
   width: 9px;
   height: 9px;
-  padding: 0;
   border: 1px solid rgba(246, 228, 179, 0.62);
   border-radius: 50%;
-  background: transparent;
+  content: "";
   transition: background 0.3s ease, transform 0.3s ease;
 }
-.hero-dot:hover {
+.hero-dot:hover:before {
   transform: scale(1.2);
 }
-.hero-dot--active {
+.hero-dot--active:before {
   background: var(--cream);
 }
 .hero-arrow {
@@ -545,11 +639,10 @@ a:hover .arrow--diagonal {
   height: 46px;
   place-items: center;
   color: var(--cream);
-  background: rgba(50, 24, 34, 0.26);
+  background: rgba(50, 24, 34, 0.45);
   border: 1px solid rgba(246, 228, 179, 0.4);
   border-radius: 50%;
   font-size: 1.3rem;
-  backdrop-filter: blur(10px);
   transform: translateY(-50%);
   transition: background 0.3s ease, border-color 0.3s ease;
 }
@@ -595,7 +688,8 @@ a:hover .arrow--diagonal {
   padding: 42px 0;
   animation: marquee 34s linear infinite;
 }
-.partner-marquee:hover .partner-marquee__track {
+.partner-marquee:hover .partner-marquee__track,
+body.menu-open .partner-marquee__track {
   animation-play-state: paused;
 }
 .partner-marquee__group {
@@ -1012,14 +1106,34 @@ a:hover .arrow--diagonal {
   justify-content: center;
   overflow-y: auto;
   padding: 5vh 16px;
-  background: rgba(34, 5, 20, 0.6);
-  backdrop-filter: blur(2px);
+  background: rgba(34, 5, 20, 0.68);
+  animation: fade-in 0.2s ease;
+  overscroll-behavior: contain;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.event-next-step p {
+  margin-bottom: 14px;
+  color: var(--muted-text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.events-group-title {
+  margin-bottom: 20px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 .event-modal-shell {
   position: relative;
   width: 100%;
   max-width: 1040px;
   max-height: 90vh;
+  animation: reveal-in 0.35s var(--ease-out);
 }
 .event-modal-close {
   position: absolute;
@@ -1055,6 +1169,8 @@ a:hover .arrow--diagonal {
   flex: 0.92 1 0%;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-color: rgba(50, 24, 34, 0.3) transparent;
+  scrollbar-width: thin;
   justify-content: flex-start;
   gap: clamp(16px, 2.5vh, 24px);
   padding: clamp(24px, 3.5vw, 42px);
@@ -1062,8 +1178,26 @@ a:hover .arrow--diagonal {
 .event-card--modal .event-kicker {
   margin: 14px 0 14px;
 }
-.event-card--modal .event-card h3 {
+.event-card--modal h3 {
   margin-bottom: 16px;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 0.98;
+}
+.event-card--modal .event-facts,
+.event-card--modal .event-requirements {
+  margin: 0;
+}
+/* The next step stays in view however long the details are. */
+.event-card--modal .event-card__content > .button--wide,
+.event-card--modal .event-next-step {
+  position: sticky;
+  z-index: 1;
+  bottom: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 14px var(--cream);
+}
+.event-card--modal .event-next-step {
+  background: var(--cream);
 }
 @media (max-width: 720px) {
   .event-modal-shell {
@@ -1169,27 +1303,34 @@ a:hover .arrow--diagonal {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* By default the cards are a plain swipeable row. On large screens that
+   support scroll-driven animation the row is pinned instead and page scroll
+   moves it sideways (see the end of this block). The pinned height comes from
+   CSS alone, so nothing shifts after load and /#product lands correctly. */
 .experience-stage {
+  --card: min(36vw, 520px);
+  --edge: max(24px, calc((100vw - 1380px) / 2));
   position: relative;
-  width: 100%;
-  overflow: hidden;
-  background: var(--burgundy);
 }
 .experience-progress {
-  display: grid;
-  width: min(100% - 48px, 1380px);
-  grid-template-columns: auto minmax(80px, 1fr) auto;
+  display: flex;
+  width: calc(100% - 2 * var(--edge));
   gap: 18px;
   align-items: center;
   margin: 0 auto 24px;
-  color: rgba(246, 228, 179, 0.68);
-  font-size: 0.58rem;
-  font-weight: 750;
-  letter-spacing: 0.11em;
+  color: rgba(246, 228, 179, 0.85);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.experience-hint--pinned {
+  display: none;
+}
 .experience-progress__rail {
-  height: 1px;
+  display: none;
+  height: 2px;
+  flex: 1;
   overflow: hidden;
   background: rgba(246, 228, 179, 0.2);
 }
@@ -1198,23 +1339,27 @@ a:hover .arrow--diagonal {
   width: 100%;
   height: 100%;
   background: var(--pale-yellow);
-  transform: scaleX(0);
   transform-origin: left center;
 }
 .experience-scroller {
-  width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--edge);
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--soft-pink) transparent;
+  scrollbar-width: thin;
 }
 .experience-track {
   display: flex;
   width: max-content;
   gap: 18px;
-  padding: 0 max(24px, calc((100vw - 1380px) / 2)) 42px;
-  will-change: transform;
+  padding: 0 var(--edge) 42px;
 }
 .experience-card {
-  width: min(36vw, 520px);
+  width: var(--card);
   flex: 0 0 auto;
+  scroll-snap-align: start;
+  transition: translate 0.5s var(--ease-out);
 }
 .experience-card__image {
   position: relative;
@@ -1244,6 +1389,58 @@ a:hover .arrow--diagonal {
   font-family: var(--font-serif), Georgia, serif;
   font-size: clamp(1.7rem, 2.6vw, 2.8rem);
   font-weight: 400;
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 901px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+    .experience-stage {
+      --distance: max(0px, calc(4 * var(--card) + 54px + 2 * var(--edge) - 100vw));
+      --pin-top: 92px;
+      view-timeline: --experience block;
+    }
+    .experience-stage:after {
+      display: block;
+      height: var(--distance);
+      content: "";
+    }
+    .experience-pin {
+      position: sticky;
+      top: var(--pin-top);
+    }
+    .experience-scroller {
+      overflow: clip;
+    }
+    .experience-track,
+    .experience-progress__fill {
+      animation-timeline: --experience;
+      animation-range: exit-crossing calc(-1 * var(--pin-top)) exit-crossing
+        calc(var(--distance) - var(--pin-top));
+    }
+    .experience-track {
+      animation-name: slide-track;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    .experience-progress__fill {
+      animation-name: grow-x;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    .experience-progress__rail,
+    .experience-hint--pinned {
+      display: block;
+    }
+    .experience-hint--swipe {
+      display: none;
+    }
+    .experience-card:hover {
+      translate: 0 -8px;
+    }
+  }
+}
+@keyframes slide-track {
+  to {
+    transform: translateX(calc(-1 * var(--distance)));
+  }
 }
 .testimonial-section {
   background: var(--cream);
@@ -1285,8 +1482,14 @@ a:hover .arrow--diagonal {
   border: 1px solid var(--line);
   border-radius: 24px;
   box-shadow: 0 16px 45px rgba(50, 24, 34, 0.08);
-  cursor: default;
+  transform: rotate(var(--tilt, 0deg));
   transform-origin: center bottom;
+  transition: transform 0.5s var(--ease-out);
+}
+@media (hover: hover) {
+  .testimonial-card:hover {
+    transform: translateY(-10px) scale(1.03);
+  }
 }
 .testimonial-grid > *:nth-child(2) {
   z-index: 2;
@@ -1599,7 +1802,8 @@ a:hover .arrow--diagonal {
 .join-section {
   position: relative;
   padding: clamp(100px, 13vw, 190px) 24px;
-  overflow: hidden;
+  /* clip, not hidden: hidden would become the scroller that view() tracks. */
+  overflow: clip;
   color: var(--deep-wine);
   background: var(--soft-pink);
   text-align: center;
@@ -1826,8 +2030,16 @@ a:hover .arrow--diagonal {
   .event-agenda li:nth-child(n + 4) {
     border-top: 1px solid rgba(246, 228, 179, 0.22);
   }
-  .experience-card {
-    width: min(68vw, 500px);
+  .experience-stage {
+    --card: min(68vw, 500px);
+    --edge: 18px;
+  }
+  .site-header--scrolled {
+    background: rgba(255, 249, 238, 0.97);
+    backdrop-filter: none;
+  }
+  .nav-cta.nav-cta--always {
+    display: inline-flex;
   }
   .testimonial-grid {
     grid-template-columns: 1fr;
@@ -1909,7 +2121,7 @@ a:hover .arrow--diagonal {
     gap: 14px 17px;
   }
   .hero-dots {
-    bottom: 20px;
+    bottom: 10px;
   }
   .partner-marquee__group {
     gap: 20px;
@@ -1949,9 +2161,6 @@ a:hover .arrow--diagonal {
     flex-direction: column;
     gap: 5px;
   }
-  .event-card h3 {
-    font-size: 3.35rem;
-  }
   .event-agenda {
     margin-top: 50px;
   }
@@ -1981,8 +2190,9 @@ a:hover .arrow--diagonal {
   .experience-heading {
     margin-bottom: 48px;
   }
-  .experience-card {
-    width: 78vw;
+  .experience-stage {
+    --card: 78vw;
+    --edge: 14px;
   }
   .experience-card__image,
   .experience-card:nth-child(even) .experience-card__image {
@@ -2061,21 +2271,6 @@ a:hover .arrow--diagonal {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .experience-scroller {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: var(--soft-pink) rgba(255, 255, 255, 0.1);
-  }
-  .experience-track {
-    transform: none !important;
-  }
-  .experience-card {
-    scroll-snap-align: start;
-  }
-  .experience-progress__fill {
-    transform: scaleX(1);
   }
 }
 .links-page {
@@ -2260,10 +2455,8 @@ a:hover .arrow--diagonal {
   gap: 12px;
   padding: 10px 16px;
   border-radius: 999px;
-  background: rgba(255, 249, 238, 0.94);
+  background: rgba(255, 249, 238, 0.98);
   border: 1px solid rgba(50, 24, 34, 0.14);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 8px 30px rgba(70, 18, 44, 0.16);
 }
 .mobile-sticky-cta__text {
@@ -2278,7 +2471,7 @@ a:hover .arrow--diagonal {
   color: var(--dark-text);
 }
 .mobile-sticky-cta__text span {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--muted-text);
   white-space: nowrap;
   overflow: hidden;
@@ -2288,7 +2481,7 @@ a:hover .arrow--diagonal {
 .mobile-sticky-cta__btn {
   min-height: 40px !important;
   padding: 0 16px !important;
-  font-size: 0.72rem !important;
+  font-size: 0.78rem !important;
   gap: 8px !important;
   flex-shrink: 0;
 }
