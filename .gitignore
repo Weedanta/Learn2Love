@@ -29,6 +29,7 @@
 
 # debug
 npm-debug.log*
+*.stackdump
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
@@ -52,6 +53,8 @@ walkthrough.md
 *.tmp.md
 *.temp.md
 docs/superpowers/
+docs/plans/
+docs/specs/
 
 # ide & tool cache
 .claude/
